@@ -190,7 +190,7 @@ function termsOf(user, year) {
 }
 function leaveRemaining(user, year) {
   const v = userView(user, year);
-  const used = state.leaves.filter(l => l.userId === user.id && l.type === 'Yıllık İzin').reduce((s, l) => s + calcLeaveEntry(l.start, l.returnDate, v, year).netDays, 0);
+  const used = state.leaves.filter(l => l.userId === user.id && l.type === 'Yıllık İzin').reduce((s, l) => s + calcLeaveEntry(l.start, l.returnDate, v, year, l.halfDay !== false).netDays, 0);
   return v.annualLeave + v.carriedLeave - used;
 }
 
@@ -360,7 +360,8 @@ function normalizeState(p) {
     })),
     leaves: records(p.leaves, 'lv', x => ({
       start: x.start, returnDate: isValidISO(x.returnDate) ? x.returnDate : x.start,
-      type: pick(x.type, LEAVE_TYPES, LEAVE_TYPES[0]), status: pick(x.status, LEAVE_STATUSES, 'Planlandı')
+      type: pick(x.type, LEAVE_TYPES, LEAVE_TYPES[0]), status: pick(x.status, LEAVE_STATUSES, 'Planlandı'),
+      ...(typeof x.halfDay === 'boolean' ? { halfDay: x.halfDay } : {})
     }), 'start')
   };
 }
@@ -949,15 +950,17 @@ function computeUserPayroll(user) {
 // YILLIK İZİN HESAPLAMA (İŞBAŞI TARİHİ HARİÇ, ÇİFT DÜŞÜM YOK)
 // ============================================================================
 // year verilirse yalnızca o yıla düşen günler sayılır (yıl sonunu aşan izinler iki yıla bölünür)
-function calcLeaveEntry(startIso, returnIso, user, year = null) {
-  if (!startIso || !returnIso) return { calendarDays: 0, weekHolDeduct: 0, officialHolDeduct: 0, netDays: 0 };
+// countHalf: arife gibi yarım günlerin çalışılan yarısı izinden düşülür mü?
+function calcLeaveEntry(startIso, returnIso, user, year = null, countHalf = true) {
+  if (!startIso || !returnIso) return { calendarDays: 0, weekHolDeduct: 0, officialHolDeduct: 0, netDays: 0, halfDays: [] };
   const s = new Date(startIso + 'T00:00:00');
   const r = new Date(returnIso + 'T00:00:00');
-  if (r <= s) return { calendarDays: 0, weekHolDeduct: 0, officialHolDeduct: 0, netDays: 0 };
+  if (r <= s) return { calendarDays: 0, weekHolDeduct: 0, officialHolDeduct: 0, netDays: 0, halfDays: [] };
 
   let calendarDays = 0;
   let weekHolDeduct = 0;
   let officialHolDeduct = 0;
+  const halfDays = [];
   const curr = new Date(s);
   const skipWeekHol = settingsOf(user.year).excludeWeekHolidayInLeave;
 
@@ -971,7 +974,9 @@ function calcLeaveEntry(startIso, returnIso, user, year = null) {
     if (isWkHol) {
       weekHolDeduct += 1.0;
     } else if (holiday) {
-      officialHolDeduct += holiday.val;
+      const half = holiday.val < 1;
+      if (half) halfDays.push(toISO(curr));
+      officialHolDeduct += half && !countHalf ? 1 : holiday.val;
     }
     curr.setDate(curr.getDate() + 1);
   }
@@ -980,6 +985,7 @@ function calcLeaveEntry(startIso, returnIso, user, year = null) {
     calendarDays,
     weekHolDeduct,
     officialHolDeduct,
+    halfDays,
     netDays: Math.max(0, calendarDays - weekHolDeduct - officialHolDeduct)
   };
 }
@@ -992,7 +998,7 @@ function computeUserLeaves(user) {
 
   const yStart = `${user.year}-01-01`, yEnd = `${user.year + 1}-01-01`;
   const list = state.leaves.filter(l => l.userId === user.id && l.start < yEnd && l.returnDate > yStart).sort((a, b) => b.start.localeCompare(a.start)).map(l => {
-    const c = calcLeaveEntry(l.start, l.returnDate, user, user.year);
+    const c = calcLeaveEntry(l.start, l.returnDate, user, user.year, l.halfDay !== false);
     c.partial = l.start < yStart || l.returnDate > yEnd;
     if (l.type === 'Yıllık İzin') {
       usedAnnual += c.netDays;
@@ -1112,7 +1118,11 @@ function applyEditForm() {
   cancel.className = 'w-full py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold';
   cancel.textContent = 'Vazgeç';
   saveBtn.after(cancel);
-  if (editing.key === 'leaves') updateLeavePreview();
+  if (editing.key === 'leaves') {
+    const hasHalf = calcLeaveEntry(rec.start, rec.returnDate, getUserById(rec.userId)).halfDays.length > 0;
+    document.getElementById('lv-half').value = rec.halfDay === false ? 'hayir' : hasHalf ? 'evet' : '';
+    updateLeavePreview();
+  }
 }
 
 function recordButtons(key, id, del) {
@@ -1127,6 +1137,7 @@ function storeRecord(key, prefix, data, addedMsg) {
   const old = editing?.key === key ? editedRecord() : null;
   if (old) state[key] = state[key].map(x => x.id === old.id ? { ...old, ...data } : x);
   else state[key].push({ id: newId(prefix), ...data });
+  state[key].forEach(x => { if (x.halfDay === undefined) delete x.halfDay; });
   editing = null;
   saveState();
   renderAll();
@@ -1831,6 +1842,7 @@ function renderLeave(user, ls) {
             <div><span class="text-amber-600 block text-[9px]">Resmi Tat.</span><strong class="text-amber-700">-${fmtNum(lv.officialHolDeduct, 1)}</strong></div>
             <div><span class="text-emerald-600 block text-[9px]">Net İzin</span><strong class="text-emerald-700">${fmtNum(lv.netDays, 1)}</strong></div>
           </div>
+          ${lv.halfDay === false && lv.halfDays.length ? `<div class="text-[10px] text-slate-500">Yarım gün izinden düşülmedi.</div>` : ''}
           ${lv.partial ? `<div class="text-[10px] text-slate-500">İki yıla yayılıyor, yalnızca ${curYear()} yılına düşen günler gösteriliyor.</div>` : ''}
           ${lv.note ? `<div class="text-[10px] text-slate-400">${esc(lv.note)}</div>` : ''}
         </div>
@@ -1866,6 +1878,14 @@ function renderLeave(user, ls) {
         </div>
       </div>
       <div id="lv-preview" class="bg-emerald-50 border border-emerald-100 rounded-xl p-2 text-[10.5px] text-emerald-900 font-medium"></div>
+      <input id="lv-half" type="hidden" value="" />
+      <div id="lv-half-box" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-3 space-y-2">
+        <p id="lv-half-text" class="text-xs text-amber-900 font-semibold leading-relaxed"></p>
+        <div class="grid grid-cols-2 gap-2">
+          <button data-click="setLeaveHalf('evet')" data-half="evet">Evet, düş</button>
+          <button data-click="setLeaveHalf('hayir')" data-half="hayir">Hayır, düşme</button>
+        </div>
+      </div>
       <div class="grid grid-cols-2 gap-2">
         <select id="lv-type" data-change="updateLeavePreview()" class="w-full px-2 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white">
           ${LEAVE_TYPES.map(t => `<option>${t}</option>`).join('')}
@@ -1889,11 +1909,33 @@ function updateLeavePreview() {
   const r = document.getElementById('lv-return')?.value;
   const box = document.getElementById('lv-preview');
   if (!box) return;
+  const halfBox = document.getElementById('lv-half-box');
+  halfBox.classList.add('hidden');
   if (!s || !r) { box.textContent = 'Başlangıç ve işbaşı tarihini seçin.'; return; }
-  const c = calcLeaveEntry(s, r, getUserById(uid));
+  const answer = document.getElementById('lv-half').value;
+  const u = getUserById(uid);
+  const c = calcLeaveEntry(s, r, u, null, answer !== 'hayir');
+  const ask = document.getElementById('lv-type').value === 'Yıllık İzin' && c.halfDays.length > 0;
+  halfBox.classList.toggle('hidden', !ask);
+  if (ask) {
+    const names = c.halfDays.map(d => `${fmtDateTR(d)} ${holidayOn(d).name}`).join(', ');
+    document.getElementById('lv-half-text').textContent =
+      `İzninizde yarım gün tatil var: ${names}. Bu yarım gün${c.halfDays.length > 1 ? 'ler' : ''} yıllık izinden düşülsün mü?`;
+    halfBox.querySelectorAll('[data-half]').forEach(btn => {
+      const on = btn.dataset.half === answer;
+      btn.setAttribute('aria-pressed', on);
+      btn.className = `w-full py-2.5 rounded-xl text-xs font-bold ${on ? 'bg-primary text-white' : 'bg-white text-slate-700 border border-slate-200'}`;
+    });
+  }
+  const net = ask && !answer ? `${fmtNum(calcLeaveEntry(s, r, u, null, false).netDays, 1)} veya ${fmtNum(c.netDays, 1)}` : fmtNum(c.netDays, 1);
   const unpaidNote = document.getElementById('lv-type')?.value === 'Ücretsiz İzin'
     ? `<div class="mt-1 text-red-700">Ücretsiz izin maaştan otomatik düşülür. Aynı günler için ayrıca devamsızlık girmeyin.</div>` : '';
-  box.innerHTML = `Takvim: <strong>${c.calendarDays} gün</strong> • Hafta Tatili: <strong>-${fmtNum(c.weekHolDeduct, 1)}</strong> • Resmi Tatil: <strong>-${fmtNum(c.officialHolDeduct, 1)}</strong> → Net İzin: <strong>${fmtNum(c.netDays, 1)} gün</strong>${unpaidNote}`;
+  box.innerHTML = `Takvim: <strong>${c.calendarDays} gün</strong> • Hafta Tatili: <strong>-${fmtNum(c.weekHolDeduct, 1)}</strong> • Resmi Tatil: <strong>-${fmtNum(c.officialHolDeduct, 1)}</strong> → Net İzin: <strong>${net} gün</strong>${unpaidNote}`;
+}
+
+function setLeaveHalf(v) {
+  document.getElementById('lv-half').value = v;
+  updateLeavePreview();
 }
 
 function addLeave() {
@@ -1909,8 +1951,16 @@ function addLeave() {
   if (returnDate > `${curYear() + 1}-12-31`) { showToast('İşbaşı tarihi çok ileri'); return; }
   const clash = state.leaves.find(l => l !== editedRecord() && l.userId === userId && start < l.returnDate && l.start < returnDate);
   if (clash) { showToast(`Çakışan izin var: ${fmtDateTR(clash.start)} – ${fmtDateTR(clash.returnDate)}`); return; }
+  const answer = document.getElementById('lv-half').value;
+  const ask = type === 'Yıllık İzin' && calcLeaveEntry(start, returnDate, getUserById(userId)).halfDays.length > 0;
+  if (ask && !answer) {
+    updateLeavePreview();
+    document.getElementById('lv-half-box').scrollIntoView({ block: 'center', behavior: 'smooth' });
+    showToast('Yarım gün izinden düşülsün mü? Evet veya Hayır seçin');
+    return;
+  }
   lastFormDate = start;
-  storeRecord('leaves', 'lv', { userId, start, returnDate, type, status, note }, 'İzin kaydedildi');
+  storeRecord('leaves', 'lv', { userId, start, returnDate, type, status, note, halfDay: ask ? answer === 'evet' : undefined }, 'İzin kaydedildi');
 }
 
 function deleteLeave(id) { deleteRecord('leaves', id, 'İzin silindi'); }
@@ -2305,7 +2355,7 @@ const ACTIONS = {
   deleteExtra, deleteLeave, deleteOvertime, exportJSONBackup, exportPayrollCSV,
   handleJSONRestore, openRestorePicker, openUserModal, resetLegal, resetMults,
   restoreLocalBackup, restorePrev, saveUserForm, selectUser, setActiveTab,
-  setActiveYear, setExtrasSub, setOTFilter, startEditUser, toggleHideAmounts,
+  setActiveYear, setExtrasSub, setLeaveHalf, setOTFilter, startEditUser, toggleHideAmounts,
   toggleMonth, updateBracket, updateGen, updateLeavePreview, updateMonthOv,
   updateMult
 };

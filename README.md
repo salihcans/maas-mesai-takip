@@ -35,6 +35,7 @@ Sunucu yoktur. Kayıtlar cihazınızda ve isterseniz kendi Google Drive'ınızda
 ## Hesaplama varsayımları
 - Mesai katsayısı, maaşa **ek olarak** ödenecek saat ücretinin çarpanıdır. Varsayılanlar: hafta içi 1,5; hafta tatili 1,5; resmi tatil 1; bayram tatili 1; gece/özel 1,25. Hepsi Ayarlar'dan değiştirilebilir.
 - Resmi/bayram tatilinde az çalışılsa da tam gün (arifede yarım gün) sayılır, günlük süreyi aşan kısım fazla mesai katsayısıyla hesaplanır. Ayarlar'dan kapatılabilir.
+- Yıllık izne yarım gün tatil (arife, 28 Ekim) denk gelirse yarım günün izinden düşülüp düşülmeyeceği kayıt sırasında sorulur. Önceden girilmiş kayıtlarda düşülür.
 - Ücretsiz izinde varsayılan olarak yalnızca iş günleri maaştan düşülür. Ayın tamamı izinliyse ücret sıfırlanır.
 - 2027 vergi dilimleri ve 2029–2030 bayram tarihleri tahminidir. Yasal değeri tanımlı olmayan yıllarda son bilinen yılın değerleri uyarıyla kullanılır.
 - Ayarlar ve çalışma koşulları değiştirildiği yıldan itibaren geçerlidir. Yeni yıla son ücret ve kalan izin devreder.

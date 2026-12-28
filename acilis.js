@@ -1,11 +1,11 @@
 // Açılış animasyonu ve "Yenilikler" penceresi. Kayıtlara dokunmaz.
 (() => {
-  const VERSION = '11';                       // yeni duyuru için bu sayıyı artırın
+  const VERSION = '13';                       // yeni duyuru için bu sayıyı artırın
   const SECONDS = 12;                         // pencerenin kendiliğinden kapanma süresi
   const NEWS = [
+    ['Yarım gün izin sorusu', 'İzninize arife veya 28 Ekim denk gelirse yarım günün yıllık izinden düşülüp düşülmeyeceği sorulur.'],
     ['Kayıt düzenleme', 'Mesai, ek ödeme, kesinti, devamsızlık ve izin kayıtlarını artık silmeden düzeltebilirsiniz.'],
-    ['Kullanma kılavuzu', 'Her sayfa oklu resimlerle anlatılıyor. Sayfanın altındaki düğmeden açılır.'],
-    ['Telefon için QR kod', 'Kılavuzdaki kodu telefonunuza okutup uygulamayı ana ekrana ekleyebilirsiniz.']
+    ['Kullanma kılavuzu', 'Oklu resimli anlatım ve telefon için QR kod, sayfanın altındaki düğmede.']
   ];
   const SEEN_KEY = 'maas_yenilik_goruldu';
   const SPLASH_KEY = 'maas_acilis';
