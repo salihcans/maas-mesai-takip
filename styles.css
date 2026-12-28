@@ -172,8 +172,8 @@ input[type=checkbox] { accent-color: var(--primary); }
 .bg-slate-100{background-color:#eef2f7}
 .bg-slate-200{background-color:#dfe5ee}
 .bg-slate-200\/80{background-color:rgb(223 229 238/.8)}
-.bg-slate-50{background-color:#f7f9fc}
 .active\:bg-slate-50:active{background-color:#f7f9fc}
+.bg-slate-50{background-color:#f7f9fc}
 .bg-slate-50\/70{background-color:rgb(247 249 252/.7)}
 .bg-slate-900{background-color:#111a2b}
 .bg-white{background-color:#fff}
@@ -378,3 +378,4 @@ input[type=checkbox] { accent-color: var(--primary); }
 }
 @media (min-width: 1280px) { .bar-label { font-size: 6.5px; } }
 @media (min-width: 1700px) { .bar-label { font-size: 5px; } }
+.split-form.is-editing { border-color: #f3cd5e; box-shadow: 0 0 0 2px #f3cd5e; }

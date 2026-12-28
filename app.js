@@ -504,7 +504,10 @@ function formDate() { return lastFormDate && inYear(lastFormDate) ? lastFormDate
 
 function checkDate(date) {
   if (!isValidISO(date)) { showToast('Lütfen geçerli bir tarih seçin'); return false; }
-  if (!inYear(date)) { showToast(`Seçili yıl ${curYear()}. Başka yıla kayıt için üstten yılı değiştirin`); return false; }
+  // Düzenlenen kayıt önceki yıldan başlıyorsa (yıla yayılan izin) kendi yılı da kabul edilir
+  const orig = editedRecord();
+  const origYear = orig ? Number((orig.start || orig.date).slice(0, 4)) : null;
+  if (!inYear(date) && !(origYear && inYear(date, origYear))) { showToast(`Seçili yıl ${curYear()}. Başka yıla kayıt için üstten yılı değiştirin`); return false; }
   return true;
 }
 
@@ -521,6 +524,7 @@ function getUserById(id, year = curYear()) {
 
 function setActiveYear(y) {
   state.activeYear = Number(y);
+  editing = null;
   openMonthIdx = null;
   saveState();
   renderAll();
@@ -1014,6 +1018,7 @@ function computeUserLeaves(user) {
 // UI RENDER & NAVIGATION
 // ============================================================================
 function setActiveTab(tab) {
+  editing = null;
   state.activeTab = tab;
   saveState();
   renderAll();
@@ -1062,6 +1067,76 @@ function renderAll() {
   } else if (state.activeTab === 'settings') {
     main.innerHTML = renderSettings(user, payroll);
   }
+  applyEditForm();
+}
+
+// ----------------------------------------------------------------------------
+// KAYIT DÜZENLEME: ekleme formu, seçilen kaydın bilgileriyle doldurulur
+// ----------------------------------------------------------------------------
+let editing = null; // null | { key, id }
+const EDIT_FORMS = {
+  overtimes: { fields: { user: 'userId', date: 'date', type: 'type', hrs: 'hours', mins: 'minutes', note: 'note' }, prefix: 'ot', title: 'Mesai Kaydını Düzenle', save: 'addOvertime()' },
+  extras: { fields: { user: 'userId', flow: 'flow', cat: 'category', calc: 'calcType', date: 'date', amt: 'amount', note: 'note' }, prefix: 'ex', title: 'Ek Ödeme / Kesintiyi Düzenle', save: 'addExtra()' },
+  absences: { fields: { user: 'userId', date: 'date', type: 'type', days: 'days', hrs: 'hours', mins: 'minutes', note: 'note' }, prefix: 'ab', title: 'Devamsızlığı Düzenle', save: 'addAbsence()' },
+  leaves: { fields: { user: 'userId', start: 'start', return: 'returnDate', type: 'type', status: 'status', note: 'note' }, prefix: 'lv', title: 'İzni Düzenle', save: 'addLeave()' }
+};
+
+function editedRecord() { return editing ? state[editing.key].find(x => x.id === editing.id) || null : null; }
+
+function editRecord(key, id) {
+  if (!Object.hasOwn(EDIT_FORMS, key)) return;
+  editing = { key, id };
+  renderAll();
+  document.querySelector('.split-form')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+
+function cancelEdit() { editing = null; renderAll(); }
+
+function applyEditForm() {
+  if (!editing) return;
+  const rec = editedRecord();
+  const cfg = EDIT_FORMS[editing.key];
+  const form = document.querySelector('.split-form');
+  const saveBtn = form?.querySelector(`[data-click="${cfg.save}"]`);
+  if (!rec || !saveBtn) { editing = null; return; }
+  for (const [field, prop] of Object.entries(cfg.fields)) {
+    const el = document.getElementById(`${cfg.prefix}-${field}`);
+    el.value = rec[prop] ?? '';
+    if (el.type === 'date' && el.min && el.value && el.value < el.min) el.min = `${el.value.slice(0, 4)}-01-01`;
+  }
+  form.classList.add('is-editing');
+  form.querySelector('h2').textContent = cfg.title;
+  saveBtn.textContent = 'Değişikliği Kaydet';
+  const cancel = document.createElement('button');
+  cancel.dataset.click = 'cancelEdit()';
+  cancel.className = 'w-full py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold';
+  cancel.textContent = 'Vazgeç';
+  saveBtn.after(cancel);
+  if (editing.key === 'leaves') updateLeavePreview();
+}
+
+function recordButtons(key, id, del) {
+  return `<div class="flex justify-end gap-1 shrink-0">
+    <button data-click="editRecord('${key}','${id}')" class="px-2 py-1 rounded-lg text-[10px] font-bold text-primary">Düzenle</button>
+    <button data-click="${del}('${id}')" class="px-2 py-1 rounded-lg text-[10px] font-bold text-red-500">Sil</button>
+  </div>`;
+}
+
+// Yeni kaydı ekler; düzenleme açıksa aynı kaydın yerine yazar ve geri alma imkânı verir
+function storeRecord(key, prefix, data, addedMsg) {
+  const old = editing?.key === key ? editedRecord() : null;
+  if (old) state[key] = state[key].map(x => x.id === old.id ? { ...old, ...data } : x);
+  else state[key].push({ id: newId(prefix), ...data });
+  editing = null;
+  saveState();
+  renderAll();
+  if (!old) { showToast(addedMsg); return; }
+  showToast('Kayıt güncellendi', () => {
+    if (!state[key].some(x => x.id === old.id) || !state.users.some(u => u.id === old.userId)) return;
+    state[key] = state[key].map(x => x.id === old.id ? old : x);
+    saveState();
+    renderAll();
+  });
 }
 
 // ----------------------------------------------------------------------------
@@ -1443,7 +1518,7 @@ function renderOvertime(user) {
             <div class="text-right shrink-0">
               <div class="text-xs font-extrabold text-sky-700">+${fmtTRY(o.netPay)}</div>
               <div class="text-[9.5px] text-slate-400">Brüt: ${fmtTRY(o.grossPay)}</div>
-              <button data-click="deleteOvertime('${o.id}')" class="mt-0.5 text-[10px] font-bold text-red-500">Sil</button>
+              ${recordButtons('overtimes', o.id, 'deleteOvertime')}
             </div>
           </div>
         `;
@@ -1530,14 +1605,11 @@ function addOvertime() {
   if (!checkDate(date)) return;
   if (hours < 0 || minutes < 0 || minutes > 59 || hours * 60 + minutes > 24 * 60) { showToast('Süre 0–24 saat, dakika 0–59 olmalı'); return; }
   if (hours === 0 && minutes === 0) { showToast('Süre 00:00 olamaz'); return; }
-  const dayTotal = state.overtimes.filter(o => o.userId === userId && o.date === date).reduce((t, o) => t + o.hours * 60 + o.minutes, 0);
+  const dayTotal = state.overtimes.filter(o => o.userId === userId && o.date === date && o !== editedRecord()).reduce((t, o) => t + o.hours * 60 + o.minutes, 0);
   if (dayTotal + hours * 60 + minutes > 24 * 60) { showToast('Bu güne girilen toplam süre 24 saati aşıyor'); return; }
   lastFormDate = date;
 
-  state.overtimes.push({ id: newId('ot'), userId, date, type, hours, minutes, note });
-  saveState();
-  renderAll();
-  showToast('Mesai eklendi');
+  storeRecord('overtimes', 'ot', { userId, date, type, hours, minutes, note }, 'Mesai eklendi');
 }
 
 // Tek kaydı siler, birkaç saniye geri alma imkânı verir
@@ -1589,7 +1661,7 @@ function renderExtras(user) {
               </div>
               <div class="text-right shrink-0">
                 <div class="text-xs font-extrabold ${isPay ? 'text-emerald-700' : 'text-red-600'}">${isPay ? '+' : '-'}${fmtTRY(e.amount)}</div>
-                <button data-click="deleteExtra('${e.id}')" class="mt-0.5 text-[10px] font-bold text-red-500">Sil</button>
+                ${recordButtons('extras', e.id, 'deleteExtra')}
               </div>
             </div>
           `;
@@ -1659,7 +1731,7 @@ function renderExtras(user) {
               <div class="text-[11px] text-slate-600 mt-0.5">Eksik: <strong>${a.days || 0} gün</strong> + <strong>${fmtHHMM((a.hours || 0) * 60 + (a.minutes || 0))}</strong></div>
               ${a.note ? `<div class="text-[10px] text-slate-400">${esc(a.note)}</div>` : ''}
             </div>
-            <button data-click="deleteAbsence('${a.id}')" class="text-[10px] font-bold text-red-500">Sil</button>
+            ${recordButtons('absences', a.id, 'deleteAbsence')}
           </div>
         `).join('');
 
@@ -1700,7 +1772,7 @@ function renderExtras(user) {
   }
 }
 
-function setExtrasSub(s) { state.extrasSubTab = s; saveState(); renderAll(); }
+function setExtrasSub(s) { editing = null; state.extrasSubTab = s; saveState(); renderAll(); }
 
 function addExtra() {
   const userId = document.getElementById('ex-user').value;
@@ -1714,8 +1786,7 @@ function addExtra() {
   if (!checkDate(date)) return;
   if (amount <= 0) { showToast('Geçerli bir tutar girin'); return; }
   lastFormDate = date;
-  state.extras.push({ id: newId('ex'), userId, flow, category, calcType, date, amount, note });
-  saveState(); renderAll(); showToast('Kayıt eklendi');
+  storeRecord('extras', 'ex', { userId, flow, category, calcType, date, amount, note }, 'Kayıt eklendi');
 }
 
 function deleteExtra(id) { deleteRecord('extras', id, 'Kayıt silindi'); }
@@ -1733,8 +1804,7 @@ function addAbsence() {
   if (days < 0 || days > 31 || hours < 0 || minutes < 0 || minutes > 59) { showToast('Eksik süre geçersiz'); return; }
   if (days === 0 && hours === 0 && minutes === 0) { showToast('Eksik süre girin'); return; }
   lastFormDate = date;
-  state.absences.push({ id: newId('ab'), userId, date, type, days, hours, minutes, note });
-  saveState(); renderAll(); showToast('Devamsızlık kaydedildi');
+  storeRecord('absences', 'ab', { userId, date, type, days, hours, minutes, note }, 'Devamsızlık kaydedildi');
 }
 
 function deleteAbsence(id) { deleteRecord('absences', id, 'Devamsızlık silindi'); }
@@ -1753,7 +1823,7 @@ function renderLeave(user, ls) {
               <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9.5px] font-bold">${lv.type}</span>
               <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[9.5px] font-semibold">${lv.status}</span>
             </div>
-            <button data-click="deleteLeave('${lv.id}')" class="text-[10px] font-bold text-red-500">Sil</button>
+            ${recordButtons('leaves', lv.id, 'deleteLeave')}
           </div>
           <div class="grid grid-cols-4 gap-1.5 text-center bg-slate-50 rounded-xl p-1.5 text-[10.5px]">
             <div><span class="text-slate-400 block text-[9px]">Takvim</span><strong>${lv.calendarDays}</strong></div>
@@ -1837,11 +1907,10 @@ function addLeave() {
   if (!checkDate(start)) return;
   if (!isValidISO(returnDate) || returnDate <= start) { showToast('İşbaşı tarihi başlangıçtan sonra olmalıdır'); return; }
   if (returnDate > `${curYear() + 1}-12-31`) { showToast('İşbaşı tarihi çok ileri'); return; }
-  const clash = state.leaves.find(l => l.userId === userId && start < l.returnDate && l.start < returnDate);
+  const clash = state.leaves.find(l => l !== editedRecord() && l.userId === userId && start < l.returnDate && l.start < returnDate);
   if (clash) { showToast(`Çakışan izin var: ${fmtDateTR(clash.start)} – ${fmtDateTR(clash.returnDate)}`); return; }
   lastFormDate = start;
-  state.leaves.push({ id: newId('lv'), userId, start, returnDate, type, status, note });
-  saveState(); renderAll(); showToast('İzin kaydedildi');
+  storeRecord('leaves', 'lv', { userId, start, returnDate, type, status, note }, 'İzin kaydedildi');
 }
 
 function deleteLeave(id) { deleteRecord('leaves', id, 'İzin silindi'); }
@@ -2122,6 +2191,7 @@ function renderUserModal() {
 
 function selectUser(id) {
   state.activeUserId = id;
+  editing = null;
   openMonthIdx = null;
   saveState();
   closeUserModal();
@@ -2230,7 +2300,7 @@ function confirmResetDefault() {
 function openRestorePicker() { document.getElementById('json-restore-input').click(); }
 
 const ACTIONS = {
-  addAbsence, addExtra, addLeave, addOvertime, applyRaiseForward,
+  addAbsence, addExtra, addLeave, addOvertime, applyRaiseForward, cancelEdit, editRecord,
   closeConfirmModal, closeUserModal, confirmDelUser, confirmResetDefault, deleteAbsence,
   deleteExtra, deleteLeave, deleteOvertime, exportJSONBackup, exportPayrollCSV,
   handleJSONRestore, openRestorePicker, openUserModal, resetLegal, resetMults,

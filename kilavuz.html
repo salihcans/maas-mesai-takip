@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'" />
+  <title>Kullanma Kılavuzu – Maaş &amp; Mesai Takip</title>
+  <meta name="description" content="Maaş &amp; Mesai Takip uygulamasının resimli kullanma kılavuzu." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 60rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; color: #1e293b; background: #fff; }
+    h1 { font-size: 1.8rem; color: #1B365D; line-height: 1.2; margin: 1rem 0 .5rem; }
+    h2 { font-size: 1.35rem; color: #1B365D; line-height: 1.3; margin: 0 0 .25rem; }
+    h3 { font-size: 1.05rem; color: #1B365D; margin: 1.25rem 0 .25rem; }
+    a { color: #0369A1; }
+    section { border-top: 1px solid #dfe5ee; padding: 2rem 0; scroll-margin-top: .5rem; }
+    nav { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.25rem 0 2rem; }
+    nav a { background: #eef2f7; color: #1B365D; text-decoration: none; font-weight: 600; font-size: .9rem; padding: .5rem .8rem; border-radius: .6rem; }
+    img { max-width: 100%; height: auto; display: block; }
+    .ikili { display: grid; gap: 1.25rem; align-items: start; margin-top: 1rem; }
+    .ikili > a { display: block; max-width: 26rem; width: 100%; margin: 0 auto; }
+    .ikili > a.genis { max-width: none; }
+    ol.ok { list-style: none; counter-reset: n; margin: 0; padding: 0; }
+    ol.ok li { counter-increment: n; position: relative; padding: .2rem 0 .7rem 2.6rem; }
+    ol.ok li::before { content: counter(n); position: absolute; left: 0; top: .1rem; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: #D0202E; color: #fff; font-weight: 700; font-size: .95rem; line-height: 1.8rem; text-align: center; }
+    .not { background: #fef9e9; border: 1px solid #f3cd5e; border-radius: .6rem; padding: .7rem .9rem; margin: .5rem 0 0; font-size: .95rem; }
+    .qr { width: 15rem; margin: 0 auto; text-align: center; font-size: .9rem; }
+    .qr img { width: 100%; border: 1px solid #dfe5ee; border-radius: 1rem; }
+    @media (min-width: 760px) { .ikili:not(.tek) { grid-template-columns: 25rem 1fr; gap: 2rem; } .ikili.tel { grid-template-columns: 15rem 1fr; } }
+    @media print { nav, .geri { display: none; } section { break-inside: avoid; } .ikili:not(.tek) { grid-template-columns: 8cm 1fr; } .ikili.tel { grid-template-columns: 5cm 1fr; } .qr { width: 5cm; } ol.ok li::before { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+  </style>
+</head>
+<body>
+  <p class="geri"><a href="./">← Uygulamaya dön</a></p>
+  <h1>Kullanma Kılavuzu</h1>
+  <p>Resimlerdeki numaralı oklar, yanındaki açıklamalarla aynı sıradadır. Resme dokununca büyür. Görünen isim ve tutarlar örnektir.</p>
+  <nav aria-label="İçindekiler"><a href="#telefon">1. Telefona ekleyin</a><a href="#kisi">2. Bilgilerinizi girin</a><a href="#ozet">3. Özet</a><a href="#mesai">4. Fazla mesai ekleyin</a><a href="#duzenle">5. Yanlış girdiyseniz düzeltin</a><a href="#ek">6. Ek ödeme, kesinti ve devamsızlık</a><a href="#izin">7. İzin ekleyin</a><a href="#aylar">8. Aylık bordro</a><a href="#ayar">9. Katsayılar</a><a href="#yedek">10. Yedekleyin ve başka cihazda kullanın</a><a href="#bilgisayar">11. Bilgisayarda kullanım</a></nav>
+
+  <section id="telefon">
+    <h2>1. Telefona ekleyin</h2>
+    <p>Bu sayfa bilgisayarda açıksa telefonunuzun kamerasını QR koda tutun ve çıkan bağlantıya dokunun.</p>
+    <div class="ikili tel">
+      <div class="qr"><img src="kilavuz-qr.svg?v=11" width="240" height="240" alt="Uygulamayı açan QR kod"><a href="https://salihcans.github.io/maas-mesai-takip/">salihcans.github.io/maas-mesai-takip</a></div>
+      <div>
+        <h3>Android (Chrome)</h3>
+        <p>Sağ üstteki <strong>⋮</strong> menüsüne dokunun, <strong>Ana ekrana ekle</strong> veya <strong>Uygulamayı yükle</strong> seçeneğini seçin.</p>
+        <h3>iPhone (Safari)</h3>
+        <p><strong>Paylaş</strong> simgesine (yukarı oklu kare) dokunun, <strong>Ana Ekrana Ekle</strong> seçeneğini seçin.</p>
+        <p class="not">iPhone'da önce ana ekrana ekleyin, kayıtlarınızı oradaki simgeden açıp girin. Safari'de girilen kayıtlar ana ekrandaki uygulamada görünmeyebilir.</p>
+        <p>Uygulamayı açmak için internet gerekir.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="kisi">
+    <h2>2. Bilgilerinizi girin</h2>
+    <p>Üstteki isminize, açılan pencerede de <strong>Düzenle</strong> düğmesine dokunun.</p>
+    <div class="ikili"><a href="kilavuz-kisi.webp"><img src="kilavuz-kisi.webp?v=11" width="1036" height="1420" alt="Personel düzenleme penceresi" loading="lazy"></a><div><ol class="ok"><li><strong>Ad Soyad:</strong> Uygulamada görünecek ad. İsterseniz takma ad yazın.</li><li><strong>Anlaşma Türü:</strong> Maaşınız elinize geçen tutar olarak konuşulduysa Net, bordro tutarıysa Brüt seçin.</li><li><strong>Baz Ücret:</strong> Mesai ve ek ödemeler hariç ücretiniz.</li><li><strong>Mesai Yöntemi:</strong> <em>Direkt Net</em> mesaiyi net ücret üzerinden hesaplar. <em>Yasal Bordro</em> brüt üzerinden hesaplayıp vergi ve primleri düşer.</li><li><strong>Hafta Tatili:</strong> Çalışmadığınız günler. Mesai türü ve izin hesabı buna göre yapılır.</li><li><strong>İzin Hakkı ve Devreden:</strong> Bu yılki izin gününüz ve geçen yıldan kalan. Devreden boşsa önceki yıldan hesaplanır.</li><li><strong>Kaydet:</strong> Bilgileri kaydeder.</li></ol><p class="not">Ücret ve çalışma koşulları seçili yıldan itibaren geçerlidir, önceki yılları değiştirmez.</p></div></div>
+  </section>
+  <section id="ozet">
+    <h2>3. Özet</h2>
+    <p>Uygulama açılınca ilk gördüğünüz sayfa.</p>
+    <div class="ikili"><a href="kilavuz-ozet.webp"><img src="kilavuz-ozet.webp?v=11" width="1036" height="1620" alt="Özet sayfası" loading="lazy"></a><div><ol class="ok"><li><strong>Yıl:</strong> Hangi yılı görmek istediğinizi seçin. Her yılın kayıtları ayrıdır.</li><li><strong>Kişi:</strong> Kişi seçme, düzenleme ve ekleme penceresini açar.</li><li><strong>Tutarları Gizle:</strong> Özet sayfasındaki tutarları yıldızlar. Yanınızda biri varken kullanışlıdır, tekrar dokununca açılır.</li><li><strong>Yıllık Ele Geçen Net:</strong> 12 ayın toplam net tutarı.</li><li><strong>Mesai Kazancı:</strong> Fazla mesailerin yıllık toplamı.</li><li><strong>Kazanç Grafiği:</strong> Ay ay maaş, mesai ve ek ödemeler.</li><li><strong>Menü:</strong> Sayfalar arasında geçiş.</li></ol></div></div>
+  </section>
+  <section id="mesai">
+    <h2>4. Fazla mesai ekleyin</h2>
+    <p>Menüden <strong>Mesai</strong> sayfasını açın.</p>
+    <div class="ikili"><a href="kilavuz-mesai.webp"><img src="kilavuz-mesai.webp?v=11" width="1036" height="1620" alt="Mesai sayfası" loading="lazy"></a><div><ol class="ok"><li><strong>Tarih:</strong> Mesai yaptığınız gün.</li><li><strong>Tür Seçimi:</strong> <em>Otomatik</em> bırakın. Uygulama hafta içi, hafta tatili, resmi tatil veya bayram olduğunu tarihten anlar.</li><li><strong>Saat ve Dakika:</strong> Çalıştığınız süre.</li><li><strong>Mesai Kaydet:</strong> Kaydı listeye ekler.</li><li><strong>Kayıtlar:</strong> Her kayıtta tarih, gün türü, katsayı ve tutar görünür.</li><li><strong>Düzenle ve Sil:</strong> Kaydı değiştirir veya siler.</li></ol></div></div>
+  </section>
+  <section id="duzenle">
+    <h2>5. Yanlış girdiyseniz düzeltin</h2>
+    <p>Mesai, ek ödeme, kesinti, devamsızlık ve izin kayıtlarının hepsinde <strong>Düzenle</strong> vardır. Dokununca form sarı çerçeveyle açılır ve kaydın bilgileri dolar.</p>
+    <div class="ikili"><a href="kilavuz-duzenle.webp"><img src="kilavuz-duzenle.webp?v=11" width="1036" height="1160" alt="Sarı çerçeveli düzenleme formu" loading="lazy"></a><div><ol class="ok"><li><strong>Yanlış bilgi:</strong> İstediğiniz alanı değiştirin.</li><li><strong>Değişikliği Kaydet:</strong> Eski kaydın yerine yazar, ikinci bir kayıt oluşturmaz.</li><li><strong>Vazgeç:</strong> Hiçbir şeyi değiştirmeden formu kapatır.</li></ol><p class="not">Kaydettikten veya sildikten sonra birkaç saniye boyunca ekranda <strong>Geri Al</strong> düğmesi çıkar.</p></div></div>
+  </section>
+  <section id="ek">
+    <h2>6. Ek ödeme, kesinti ve devamsızlık</h2>
+    <p>Menüden <strong>Ek / Kes.</strong> sayfasını açın.</p>
+    <div class="ikili"><a href="kilavuz-ek.webp"><img src="kilavuz-ek.webp?v=11" width="1036" height="1520" alt="Ek ödeme ve kesinti sayfası" loading="lazy"></a><div><ol class="ok"><li><strong>Devamsızlık / Eksik:</strong> İşe gelinmeyen gün ve saatler için bu bölüme geçin.</li><li><strong>İşlem Türü:</strong> Size ödenen para için Ödeme (+), maaştan düşülen için Kesinti (-).</li><li><strong>Kategori:</strong> Yol yardımı, avans gibi.</li><li><strong>Hesap Türü:</strong> Elinize geçen tutarı yazıyorsanız Net, bordrodaki tutarsa Brüt.</li><li><strong>Tutar:</strong> Artı veya eksi yazmadan yalnızca tutar.</li><li><strong>Kaydet:</strong> Tutar, tarihin ait olduğu aya eklenir.</li></ol></div></div>
+  </section>
+  <section id="izin">
+    <h2>7. İzin ekleyin</h2>
+    <p>Menüden <strong>İzin</strong> sayfasını açın.</p>
+    <div class="ikili"><a href="kilavuz-izin.webp"><img src="kilavuz-izin.webp?v=11" width="1036" height="1560" alt="İzin sayfası" loading="lazy"></a><div><ol class="ok"><li><strong>İzin durumu:</strong> Hakkınız, kullandığınız ve kalan günler.</li><li><strong>İzin Başlangıç:</strong> İzinli olduğunuz ilk gün.</li><li><strong>İşbaşı Tarihi:</strong> İşe döndüğünüz gün. Bu gün izinden sayılmaz.</li><li><strong>Hesap:</strong> Hafta tatili ve resmi tatiller düşülerek kaç gün izin kullanacağınız, kaydetmeden önce görünür.</li><li><strong>İzin Türü:</strong> Yıllık izin, ücretsiz izin ve diğerleri.</li><li><strong>İzin Kaydet:</strong> Kaydı listeye ekler.</li></ol><p class="not">Ücretsiz izin maaştan kendiliğinden düşülür. Aynı günleri bir de devamsızlık olarak girmeyin.</p></div></div>
+  </section>
+  <section id="aylar">
+    <h2>8. Aylık bordro</h2>
+    <p>Menüden <strong>12 Ay</strong> sayfasını açın.</p>
+    <div class="ikili"><a href="kilavuz-aylar.webp"><img src="kilavuz-aylar.webp?v=11" width="1036" height="1440" alt="12 aylık bordro sayfası" loading="lazy"></a><div><ol class="ok"><li><strong>CSV İndir:</strong> Yılın dökümünü Excel'de açılan bir dosya olarak indirir.</li><li><strong>Ay satırı:</strong> Dokununca o ayın ayrıntısı açılır.</li><li><strong>Ayrıntı:</strong> Brüt, SGK, vergi ve kesintiler.</li><li><strong>Ara Zam / Özel Baz:</strong> Ücretiniz bu ayda değiştiyse yeni tutarı yazın.</li><li><strong>Girilen Prim:</strong> O ay aldığınız net prim.</li><li><strong>Aralık'a kadar uygula:</strong> Yeni ücreti yılın kalan aylarına da yazar.</li></ol></div></div>
+  </section>
+  <section id="ayar">
+    <h2>9. Katsayılar</h2>
+    <p>İşyerinizin uygulaması farklıysa <strong>Ayarlar</strong> sayfasından değiştirin.</p>
+    <div class="ikili"><a href="kilavuz-ayar.webp"><img src="kilavuz-ayar.webp?v=11" width="1036" height="1280" alt="Katsayı ayarları" loading="lazy"></a><div><ol class="ok"><li><strong>Mesai katsayıları:</strong> Hafta içi, hafta tatili ve gece için ayrı ayrı.</li><li><strong>Resmi tatil ve bayram:</strong> İkisi için ayrı katsayı girebilirsiniz.</li><li><strong>Yasal Varsayılan:</strong> Katsayıları ilk hâline döndürür.</li><li><strong>Tam gün say:</strong> Açıkken tatilde birkaç saat çalışsanız da tam gün ücreti hesaplanır.</li><li><strong>Mesai Sınırı:</strong> Özet sayfasındaki yıllık sınır. Yasal sınır 270 saattir.</li></ol><p class="not">Katsayı, maaşa <strong>ek olarak</strong> ödenecek saat ücretinin çarpanıdır. Bu yüzden bayram için 1 yazar: maaşınızın içindeki güne bir günlük ücret daha eklenir.</p></div></div>
+  </section>
+  <section id="yedek">
+    <h2>10. Yedekleyin ve başka cihazda kullanın</h2>
+    <p><strong>Ayarlar</strong> sayfasının içinde. Drive'a bağlanmak isteğe bağlıdır.</p>
+    <div class="ikili"><a href="kilavuz-drive.webp"><img src="kilavuz-drive.webp?v=11" width="1036" height="868" alt="Yedekleme bölümü" loading="lazy"></a><div><ol class="ok"><li><strong>Google Drive'a Bağlan:</strong> Kayıtları kendi Drive'ınızda saklar. Diğer cihazda aynı hesapla bağlanınca kayıtlarınız gelir.</li><li><strong>JSON Yedek ve Geri Yükle:</strong> Yedeği dosya olarak indirir ve geri yükler. Drive kullanmıyorsanız ara sıra alın.</li><li><strong>Sıfırla:</strong> Bütün kayıtları siler. Önce onay ister.</li><li><strong>Yedek Geçmişi:</strong> Uygulamanın kendiliğinden aldığı yedekler.</li><li><strong>Geri Yükle:</strong> O tarihteki kayıtlara döner.</li></ol><p class="not">Drive'a bağlı değilseniz ve yedek almadıysanız, tarayıcı verilerini temizlemek kayıtlarınızı da siler.</p></div></div>
+  </section>
+  <section id="bilgisayar">
+    <h2>11. Bilgisayarda kullanım</h2>
+    <p>Aynı uygulama bilgisayarda geniş görünümle açılır.</p>
+    <div class="ikili tek"><a href="kilavuz-bilgisayar.webp" class="genis"><img src="kilavuz-bilgisayar.webp?v=11" width="1971" height="1036" alt="Bilgisayar görünümü" loading="lazy"></a><div><ol class="ok"><li><strong>Menü:</strong> Solda durur.</li><li><strong>Form:</strong> Kayıt ekleme ve düzenleme.</li><li><strong>Liste:</strong> Kayıtlar formun yanında görünür.</li><li><strong>Yedek:</strong> JSON yedeğini tek tıkla indirir.</li></ol></div></div>
+  </section>
+
+  <section id="yardim">
+    <h2>Takıldığınız yer olursa</h2>
+    <p>Uygulamada her sayfanın altındaki <strong>Öneri gönder / hata bildir</strong> düğmesinden yazabilirsiniz. Verilerinizin nerede tutulduğu <a href="gizlilik.html">Gizlilik</a> sayfasında anlatılır.</p>
+    <p>Sonuçlar bilgilendirme amaçlıdır, resmî bordro yerine geçmez.</p>
+    <p>© 2026 salihcans</p>
+  </section>
+</body>
+</html>
