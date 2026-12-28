@@ -379,3 +379,16 @@ input[type=checkbox] { accent-color: var(--primary); }
 @media (min-width: 1280px) { .bar-label { font-size: 6.5px; } }
 @media (min-width: 1700px) { .bar-label { font-size: 5px; } }
 .split-form.is-editing { border-color: #f3cd5e; box-shadow: 0 0 0 2px #f3cd5e; }
+
+/* ---------- Açılış animasyonu ve Yenilikler ---------- */
+#splash { display: none; }
+.acilis #splash { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #1B365D; color: #fff; text-align: center; font-weight: 700; font-size: 18px; animation: splash-ac .55s 1.35s cubic-bezier(.7, 0, .3, 1) both; }
+.acilis #splash > div { animation: splash-gel .75s cubic-bezier(.2, .9, .3, 1.15) both; }
+.acilis #splash img { width: 112px; height: 112px; margin: 0 auto 16px; }
+.acilis body { overflow: hidden; }
+@keyframes splash-gel { from { transform: translateY(70vh); } }
+@keyframes splash-ac { to { transform: translateY(-100%); } }
+#news-list { display: grid; gap: 12px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.45; color: #46546a; }
+#news-list strong { display: block; color: var(--primary); }
+.news-track { height: 4px; border-radius: 4px; background: #eef2f7; overflow: hidden; }
+#news-bar { height: 100%; background: var(--primary); transition: width 1s linear; }

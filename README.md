@@ -47,6 +47,7 @@ Sunucu yoktur. Kayıtlar cihazınızda ve isterseniz kendi Google Drive'ınızda
 |---|---|
 | `index.html` | Sayfa iskeleti |
 | `app.js` | Hesaplama motoru ve ekranlar |
+| `acilis.js` | Açılış animasyonu ve Yenilikler penceresi (duyuru metni burada) |
 | `drive.js` | Google Drive eşitlemesi |
 | `kilavuz.html`, `kilavuz-*` | Kullanma kılavuzu, resimleri ve QR kodu |
 | `kaynakca.html` | Kaynakça |

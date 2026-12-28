@@ -25,9 +25,13 @@
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="styles.css?v=12" />
+  <script src="acilis.js?v=12"></script>
 </head>
 <body class="text-slate-800 antialiased">
+
+  <!-- Açılış animasyonu -->
+  <div id="splash" aria-hidden="true"><div><img src="logo.svg" alt="" width="112" height="112" /><p>Maaş &amp; Mesai Takip</p></div></div>
 
   <!-- Tam sayfa uygulama -->
   <div id="app-shell" class="min-h-screen bg-slate-50 relative flex flex-col">
@@ -76,7 +80,7 @@
       <a href="kilavuz.html" class="block w-fit mx-auto mb-3 px-4 py-2.5 rounded-xl bg-primary text-white text-xs font-bold shadow-sm">Kullanma Kılavuzu</a>
       <a id="feedback-link" target="_blank" rel="noopener noreferrer" class="hidden w-fit mx-auto mb-3 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-primary text-xs font-bold shadow-sm">✉ Öneri gönder / hata bildir</a>
       Maaş, fazla mesai ve izin takibi için ücretsiz uygulama. Sonuçlar bilgilendirme amaçlıdır, resmî bordro yerine geçmez.<br />
-      <a href="gizlilik.html" class="font-bold underline">Gizlilik</a> • <a href="kaynakca.html" class="font-bold underline">Kaynakça</a> • <a href="https://github.com/salihcans/maas-mesai-takip" target="_blank" rel="noopener" class="font-bold underline">Kaynak kod</a><br />
+      <button id="news-open" class="font-bold underline">Yenilikler</button> • <a href="gizlilik.html" class="font-bold underline">Gizlilik</a> • <a href="kaynakca.html" class="font-bold underline">Kaynakça</a> • <a href="https://github.com/salihcans/maas-mesai-takip" target="_blank" rel="noopener" class="font-bold underline">Kaynak kod</a><br />
       © 2026 salihcans • Kodu kaynak göstererek kullanabilirsiniz, ticari kullanım izne tabidir.
     </footer>
 
@@ -141,6 +145,19 @@
       <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-3" id="conflict-body"></div>
     </div>
 
+    <!-- Yenilikler -->
+    <div id="news-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="news-title">
+      <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+        <h3 id="news-title" class="text-base font-bold text-slate-900">Yenilikler</h3>
+        <ul id="news-list"></ul>
+        <div>
+          <div class="news-track"><div id="news-bar"></div></div>
+          <p id="news-count" class="text-xs text-slate-500 text-center mt-1"></p>
+        </div>
+        <button id="news-ok" class="w-full py-2.5 rounded-xl bg-primary text-white text-sm font-bold">Tamam</button>
+      </div>
+    </div>
+
     <!-- Toast -->
     <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] w-max max-w-[90vw] text-center bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300">
       Kaydedildi
@@ -150,9 +167,9 @@
     <input id="json-restore-input" type="file" accept="application/json" class="hidden" data-change="handleJSONRestore(event)" />
   </div>
 
-<script src="config.js?v=11"></script>
-<script src="yillar.js?v=11"></script>
-<script src="app.js?v=11"></script>
-<script src="drive.js?v=11"></script>
+<script src="config.js?v=12"></script>
+<script src="yillar.js?v=12"></script>
+<script src="app.js?v=12"></script>
+<script src="drive.js?v=12"></script>
 </body>
 </html>
