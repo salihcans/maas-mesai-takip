@@ -483,6 +483,7 @@ function replaceData(parsed, { keepPrev = true } = {}) {
   if (next.users.some(u => u.id === state.activeUserId)) next.activeUserId = state.activeUserId;
   state = next;
   openMonthIdx = null;
+  window.Setup?.close(); // yedek veya Drive verisi geldi, kuruluma gerek kalmadı
   saveState();
   renderAll();
 }
@@ -2000,6 +2001,7 @@ function renderSettings(user, payroll) {
         <h2 class="text-xs font-extrabold text-primary uppercase">Personel Yönetimi (${state.users.length})</h2>
         <button data-click="openUserModal()" class="px-2.5 py-1 rounded-lg bg-primary text-white text-[10.5px] font-bold">Yönet / + Ekle</button>
       </div>
+      <button data-click="openSetup()" class="w-full py-2 rounded-xl bg-slate-100 text-slate-700 text-[11px] font-bold">Kurulum Sihirbazını Aç</button>
       <div class="overflow-x-auto">
         <table class="w-full text-[10px]">
           <thead>
@@ -2347,13 +2349,14 @@ function confirmResetDefault() {
 // Sayfada satır içi kod yoktur (güvenlik politikası engeller). data-click / data-change içindeki
 // ifade çalıştırılmaz, yalnızca aşağıdaki listede adı geçen işlev basit değerlerle çağrılır.
 // ============================================================================
+function openSetup() { window.Setup?.open(); }
 function openRestorePicker() { document.getElementById('json-restore-input').click(); }
 
 const ACTIONS = {
   addAbsence, addExtra, addLeave, addOvertime, applyRaiseForward, cancelEdit, editRecord,
   closeConfirmModal, closeUserModal, confirmDelUser, confirmResetDefault, deleteAbsence,
   deleteExtra, deleteLeave, deleteOvertime, exportJSONBackup, exportPayrollCSV,
-  handleJSONRestore, openRestorePicker, openUserModal, resetLegal, resetMults,
+  handleJSONRestore, openRestorePicker, openSetup, openUserModal, resetLegal, resetMults,
   restoreLocalBackup, restorePrev, saveUserForm, selectUser, setActiveTab,
   setActiveYear, setExtrasSub, setLeaveHalf, setOTFilter, startEditUser, toggleHideAmounts,
   toggleMonth, updateBracket, updateGen, updateLeavePreview, updateMonthOv,
@@ -2401,6 +2404,7 @@ function initFeedback() {
 window.addEventListener('DOMContentLoaded', () => {
   initFeedback();
   renderAll();
+  window.Setup?.init();
   if (window.Drive) Drive.init();
 });
 

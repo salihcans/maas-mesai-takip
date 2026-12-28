@@ -276,7 +276,8 @@
         if (wasLinkedTo) {
           ask('Drive Dosyası Bulunamadı', 'Dosya silinmiş veya farklı bir Google hesabıyla girilmiş olabilir. Bu cihazdaki verilerle bu hesapta yeni dosya oluşturulsun mu?',
             () => run(() => push(null)), 'Oluştur');
-        } else await push(null);
+        } else if (window.Setup?.waiting()) { Setup.driveEmpty(); return; }
+        else await push(null);
       } else if (file.id === meta.fileId && file.headRevisionId === meta.rev) {
         if (meta.dirty) await push(file.id);
         else { meta.lastSync = Date.now(); writeMeta(); }

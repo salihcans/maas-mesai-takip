@@ -1,8 +1,9 @@
 // Açılış animasyonu ve "Yenilikler" penceresi. Kayıtlara dokunmaz.
 (() => {
-  const VERSION = '13';                       // yeni duyuru için bu sayıyı artırın
-  const SECONDS = 12;                         // pencerenin kendiliğinden kapanma süresi
+  const VERSION = '14';                       // yeni duyuru için bu sayıyı artırın
+  const SECONDS = 15;                         // pencerenin kendiliğinden kapanma süresi
   const NEWS = [
+    ['Kurulum sihirbazı', 'Bilgilerinizi soru soru, açıklamalarıyla girebilirsiniz. Ayarlar sayfasından açılır.'],
     ['Yarım gün izin sorusu', 'İzninize arife veya 28 Ekim denk gelirse yarım günün yıllık izinden düşülüp düşülmeyeceği sorulur.'],
     ['Kayıt düzenleme', 'Mesai, ek ödeme, kesinti, devamsızlık ve izin kayıtlarını artık silmeden düzeltebilirsiniz.'],
     ['Kullanma kılavuzu', 'Oklu resimli anlatım ve telefon için QR kod, sayfanın altındaki düğmede.']
@@ -61,12 +62,15 @@
     });
     let done = false;
     const start = () => {
+      if (document.readyState === 'loading') { setTimeout(start, 50); return; }
       if (done) return;
       done = true;
       document.documentElement.classList.remove('acilis');
+      // Uygulamayı ilk kez kuran kişiye yenilik anlatmaya gerek yok
+      if (window.Setup?.isOpen()) { write('localStorage', SEEN_KEY, VERSION); return; }
       if (read('localStorage', SEEN_KEY) !== VERSION) openNews(true);
     };
-    if (!splash) { start(); return; }
+    if (!splash) { setTimeout(start, 0); return; }
     document.getElementById('splash').addEventListener('animationend', e => { if (e.target.id === 'splash') start(); });
     setTimeout(start, 3000);
   });

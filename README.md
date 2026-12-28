@@ -16,6 +16,7 @@ Maaş, fazla mesai, ek ödeme, kesinti ve yıllık izin takibi için ücretsiz w
 Resimli anlatım ve telefon için QR kod: [Kullanma Kılavuzu](https://salihcans.github.io/maas-mesai-takip/kilavuz.html)
 
 ## Özellikler
+- Açıklamalı ilk kurulum sihirbazı
 - Girilen kayıtları düzenleme, silme ve geri alma
 - Yıl seçimi: her yılın kendi asgari ücreti, vergi dilimleri, tatilleri ve kayıtları
 - Netten brüte ve brütten nete 12 aylık bordro
@@ -49,6 +50,7 @@ Sunucu yoktur. Kayıtlar cihazınızda ve isterseniz kendi Google Drive'ınızda
 | `index.html` | Sayfa iskeleti |
 | `app.js` | Hesaplama motoru ve ekranlar |
 | `acilis.js` | Açılış animasyonu ve Yenilikler penceresi (duyuru metni burada) |
+| `kurulum.js` | İlk kurulum sihirbazı ve soruların açıklamaları |
 | `drive.js` | Google Drive eşitlemesi |
 | `kilavuz.html`, `kilavuz-*` | Kullanma kılavuzu, resimleri ve QR kodu |
 | `kaynakca.html` | Kaynakça |
