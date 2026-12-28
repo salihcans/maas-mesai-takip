@@ -33,7 +33,7 @@ window.Setup = (() => {
   // type: text | number | choice | select. Her sorunun "?" açıklaması vardır.
   const STEPS = [
     { title: 'Sizi tanıyalım', fields: [
-      { k: 'name', type: 'text', label: 'Adınız', ph: 'Örn: Ayşe Yılmaz', help: 'Uygulamada görünecek ad. Gerçek adınızı yazmanız gerekmez, takma ad da olur. Bilgileriniz uygulamayı geliştiren kişiye gönderilmez.' },
+      { k: 'name', type: 'text', label: 'Adınız', ph: 'Örn: Personel 1', help: 'Uygulamada görünecek ad. Gerçek adınızı yazmanız gerekmez, takma ad da olur. Bilgileriniz uygulamayı geliştiren kişiye gönderilmez.' },
       { k: 'dept', type: 'text', label: 'Bölüm veya göreviniz', opt: true, ph: 'Örn: Üretim', help: 'Yalnızca bilgi amaçlıdır, hesabı etkilemez.' },
       { k: 'hireDate', type: 'date', label: 'İşe giriş tarihiniz', opt: true, help: 'Şu anki işyerinizde işe başladığınız gün. Kıdem ve ihbar tazminatı ile işsizlik maaşı hesabında kullanılır. SGK hizmet dökümünüzde yazar, bilmiyorsanız sonra da girebilirsiniz.' },
       { k: 'year', type: 'select', label: 'Hangi yıldan başlayacaksınız?', show: () => fresh, opts: () => yearList().map(y => [String(y), String(y)]), help: 'Her yılın asgari ücreti, vergi dilimleri ve tatilleri ayrıdır. Geçmiş kayıtlarınızı da girecekseniz en eski yılı seçin. Girdiğiniz bilgiler sonraki yıllara kendiliğinden geçer.' }

@@ -13,7 +13,42 @@ Maaş, fazla mesai, ek ödeme, kesinti ve yıllık izin takibi için ücretsiz w
 - **Android:** Chrome'da siteyi açın → ⋮ → Ana ekrana ekle
 
 ## Kullanma kılavuzu
-Resimli anlatım ve telefon için QR kod: [Kullanma Kılavuzu](https://salihcans.github.io/maas-mesai-takip/kilavuz.html)
+Oklardaki numaraların açıklaması ve telefon için QR kod: **[Kullanma Kılavuzu](https://salihcans.github.io/maas-mesai-takip/kilavuz.html)**. Resimlerdeki bilgiler örnektir.
+
+<table>
+<tr>
+<td align="center" valign="top" width="50%"><strong>Özet</strong><br>Yıllık kazanç, mesai ve kalan izin tek sayfada<br><a href="kilavuz-ozet.webp"><img src="kilavuz-ozet.webp" width="330" alt="Özet ekranı"></a></td>
+<td align="center" valign="top" width="50%"><strong>İstatistik</strong><br>En çok kazanılan aylar ve yıllar<br><a href="kilavuz-istatistik.webp"><img src="kilavuz-istatistik.webp" width="330" alt="İstatistik ekranı"></a></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><strong>İlk kurulum</strong><br>Yeni kurulum, Google Drive ile giriş veya cihazdan yükleme<br><a href="kilavuz-kurulum.webp"><img src="kilavuz-kurulum.webp" width="330" alt="İlk kurulum ekranı"></a></td>
+<td align="center" valign="top" width="50%"><strong>Açıklamalı sorular</strong><br>Her sorunun yanındaki ? işareti ne anlama geldiğini anlatır<br><a href="kilavuz-sorular.webp"><img src="kilavuz-sorular.webp" width="330" alt="Açıklamalı sorular ekranı"></a></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><strong>Fazla mesai</strong><br>Tarihi girin, tatil ve bayram katsayısı kendiliğinden uygulanır<br><a href="kilavuz-mesai.webp"><img src="kilavuz-mesai.webp" width="330" alt="Fazla mesai ekranı"></a></td>
+<td align="center" valign="top" width="50%"><strong>Kayıt düzenleme</strong><br>Yanlış girilen kayıt silinmeden düzeltilir<br><a href="kilavuz-duzenle.webp"><img src="kilavuz-duzenle.webp" width="330" alt="Kayıt düzenleme ekranı"></a></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><strong>Ek ödeme ve kesinti</strong><br>Yol, prim, avans ve devamsızlık<br><a href="kilavuz-ek.webp"><img src="kilavuz-ek.webp" width="330" alt="Ek ödeme ve kesinti ekranı"></a></td>
+<td align="center" valign="top" width="50%"><strong>İzin</strong><br>Hafta tatili ve resmi tatiller düşülerek net izin günü<br><a href="kilavuz-izin.webp"><img src="kilavuz-izin.webp" width="330" alt="İzin ekranı"></a></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><strong>12 aylık bordro</strong><br>Brüt, SGK, vergi ve net döküm, Excel için CSV<br><a href="kilavuz-aylar.webp"><img src="kilavuz-aylar.webp" width="330" alt="12 aylık bordro ekranı"></a></td>
+<td align="center" valign="top" width="50%"><strong>Personel bilgileri</strong><br>Ücret, çalışma şekli ve izin hakkı<br><a href="kilavuz-kisi.webp"><img src="kilavuz-kisi.webp" width="330" alt="Personel bilgileri ekranı"></a></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><strong>Tazminat bilgileri</strong><br>İşe giriş ve ayrılış tarihi, ayrılma nedeni<br><a href="kilavuz-tazminat.webp"><img src="kilavuz-tazminat.webp" width="330" alt="Tazminat bilgileri ekranı"></a></td>
+<td align="center" valign="top" width="50%"><strong>Tazminat ve işsizlik maaşı</strong><br>Kıdem, ihbar ve işsizlik maaşının dökümü<br><a href="kilavuz-sonuc.webp"><img src="kilavuz-sonuc.webp" width="330" alt="Tazminat ve işsizlik maaşı ekranı"></a></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><strong>Katsayılar</strong><br>Resmi tatil ve bayram için ayrı katsayı<br><a href="kilavuz-ayar.webp"><img src="kilavuz-ayar.webp" width="330" alt="Katsayılar ekranı"></a></td>
+<td align="center" valign="top" width="50%"><strong>Yedekleme</strong><br>Google Drive eşitlemesi, JSON yedek ve geri alma<br><a href="kilavuz-drive.webp"><img src="kilavuz-drive.webp" width="330" alt="Yedekleme ekranı"></a></td>
+</tr>
+</table>
+
+**Bilgisayarda**
+
+<a href="kilavuz-bilgisayar.webp"><img src="kilavuz-bilgisayar.webp" alt="Bilgisayar görünümü"></a>
 
 ## Özellikler
 - Kıdem, ihbar tazminatı ve işsizlik maaşı hesabı
@@ -63,13 +98,6 @@ Sunucu yoktur. Kayıtlar cihazınızda ve isterseniz kendi Google Drive'ınızda
 | `logo.svg`, `favicon.svg`, `icon-*.png`, `apple-touch-icon.png` | Logo ve simgeler |
 | `manifest.webmanifest` | Telefona ekleme bilgileri |
 | `onizleme.png` | Bağlantı paylaşılınca görünen resim |
-
-
-## Kendi kopyanızda Drive'ı açmak
-1. Google Cloud Console'da proje oluşturup **Google Drive API**'yi etkinleştirin.
-2. OAuth izin ekranına `https://www.googleapis.com/auth/drive.file` iznini ekleyin.
-3. **Web application** türünde Client ID oluşturun ve sitenizin adresini "Authorized JavaScript origins" alanına ekleyin.
-4. Client ID'yi `config.js` dosyasına yazın. Client secret gerekmez.
 
 ## Lisans ve kullanım izni
 Siteyi herkes ücretsiz kullanabilir. Kod için [PolyForm Noncommercial 1.0.0](LICENSE) geçerlidir:
