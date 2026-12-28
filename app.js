@@ -2347,17 +2347,75 @@ function exportJSONBackup() {
   showToast('JSON yedek indirildi');
 }
 
+// Dosyadaki personeli mevcut verilere ekler. Aynı kişi varsa yalnızca onun kayıtları yenilenir, diğerlerine dokunulmaz.
+function mergeBackup(parsed) {
+  const file = normalizeState(parsed);
+  const cur = JSON.parse(JSON.stringify(getData()));
+  const key = n => n.trim().replace(/\s+/g, ' ').toLocaleLowerCase('tr-TR');
+  const target = new Map(); // dosyadaki kişi -> mevcut kişi
+  const taken = new Set();
+  const match = test => file.users.forEach(u => {
+    if (target.has(u.id)) return;
+    const hit = cur.users.find(c => !taken.has(c.id) && test(u, c));
+    if (hit) { target.set(u.id, hit); taken.add(hit.id); }
+  });
+  match((u, c) => u.id === c.id && key(u.name) === key(c.name));
+  match((u, c) => key(u.name) === key(c.name));
+  // Adı değişmiş kişi. p1 / p2 her cihazda aynı olduğu için kişiyi tanıtmaz
+  match((u, c) => u.id === c.id && !/^p\d+$/.test(u.id));
+
+  const full = !!parsed.exportedAt && cur.users.every(c => taken.has(c.id)); // herkesi içeren uygulama yedeği
+  const idOf = new Map();
+  const updated = [], added = [];
+  file.users.forEach(u => {
+    const old = target.get(u.id);
+    if (old) {
+      idOf.set(u.id, old.id);
+      updated.push(u.name);
+      // Dosyada ücret yoksa girilmiş ücret ve çalışma koşulları korunur
+      const noWage = Object.values(u.years).every(t => !t.baseWage && t.monthOverrides.every(o => !o.baseOverride));
+      if (!noWage) Object.assign(old, { name: u.name, dept: u.dept, years: u.years }, u.hireDate ? { hireDate: u.hireDate } : {});
+    } else {
+      const id = cur.users.some(c => c.id === u.id) ? newId('p') : u.id;
+      idOf.set(u.id, id);
+      added.push(u.name);
+      cur.users.push({ ...u, id });
+    }
+  });
+  const next = { ...cur, settings: full ? file.settings : cur.settings };
+  ['overtimes', 'extras', 'absences', 'leaves'].forEach(k => {
+    next[k] = [...cur[k].filter(x => !taken.has(x.userId)), ...file[k].map(x => ({ ...x, userId: idOf.get(x.userId) }))];
+  });
+  if (parsed.activeYear) next.activeYear = file.activeYear;
+  const others = cur.users.filter(c => !taken.has(c.id) && ![...idOf.values()].includes(c.id)).map(c => c.name);
+  return { next, updated, added, others, showId: idOf.get(file.activeUserId) };
+}
+
 function handleJSONRestore(ev) {
   const file = ev.target.files?.[0];
   if (!file) return;
   const reader = new FileReader();
   reader.onload = () => {
-    let parsed;
-    try { parsed = JSON.parse(reader.result); normalizeState(parsed); }
+    let parsed, plan;
+    try { parsed = JSON.parse(reader.result); plan = mergeBackup(parsed); }
     catch (e) { showToast('Yedek dosyası geçersiz. Mevcut veriler korundu.'); return; }
-    openConfirmModal('Yedeği Yükle', `Yedekte ${parsed.users.length} personel var. Mevcut verilerin yerine geçecek${window.Drive && Drive.isLinked() ? ' ve Google Drive\'a da yazılacak' : ''}. Emin misiniz?`, () => {
-      replaceData(parsed);
-      showToast('Yedek başarıyla yüklendi');
+    const drive = window.Drive && Drive.isLinked() ? ' Değişiklik Google Drive\'a da yazılacak.' : '';
+    // Hiç kayıt girilmemişse örnek personelin yerine geçer
+    const fresh = !!window.Setup?.untouched();
+    const msg = fresh ? `Dosyada ${parsed.users.length} personel var.` : [
+      plan.added.length ? `Eklenecek: ${plan.added.join(', ')}.` : '',
+      plan.updated.length ? `Kayıtları dosyadakilerle değişecek: ${plan.updated.join(', ')}.` : '',
+      plan.others.length ? `Dokunulmayacak: ${plan.others.join(', ')}.` : ''
+    ].filter(Boolean).join(' ');
+    openConfirmModal('Dosyadan Yükle', `${msg}${drive} Emin misiniz?`, () => {
+      if (fresh) replaceData(parsed);
+      else {
+        // Dosya seçildikten sonra veri değişmiş olabilir (Drive eşitlemesi), birleştirme yeniden yapılır
+        const now = mergeBackup(parsed);
+        replaceData(now.next);
+        selectUser(now.showId);
+      }
+      showToast('Dosya yüklendi');
     }, 'Yükle', false);
   };
   reader.readAsText(file);

@@ -298,7 +298,7 @@ window.Setup = (() => {
   }
 
   return {
-    init, open, close,
+    init, open, close, untouched,
     isOpen: () => isOpen,
     // İlk kurulum sürerken örnek veriler Drive'a gönderilmez
     waiting: () => isOpen && fresh,
