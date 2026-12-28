@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1B365D" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Maaş Takip" />
+  <title>Maaş &amp; Mesai Takip</title>
+  <meta name="description" content="Maaş, fazla mesai, ek ödeme ve izin takibi. Ücretsiz, kaynak kodu açık; verileriniz kendi cihazınızda veya kendi Google Drive'ınızda kalır." />
+  <!-- Sayfanın yalnızca kendi dosyalarını ve (Drive bağlanırsa) Google'ı kullanmasına izin verir -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/; connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="canonical" href="https://salihcans.github.io/maas-mesai-takip/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="tr_TR" />
+  <meta property="og:url" content="https://salihcans.github.io/maas-mesai-takip/" />
+  <meta property="og:title" content="Maaş &amp; Mesai Takip" />
+  <meta property="og:description" content="Maaş, fazla mesai ve izin takibi. Ücretsiz ve üyeliksiz. Verileriniz sizde kalır." />
+  <meta property="og:image" content="https://salihcans.github.io/maas-mesai-takip/onizleme.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="styles.css?v=8" />
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- Tam sayfa uygulama -->
+  <div id="app-shell" class="min-h-screen bg-slate-50 relative flex flex-col">
+
+    <!-- Sticky Header -->
+    <header class="bg-primary text-white sticky top-0 z-30 shadow-md transition-colors duration-300">
+      <div class="px-4 lg:px-6 py-3 flex items-center justify-between gap-2">
+        <!-- Brand -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img src="logo.svg" alt="" width="36" height="36" class="w-9 h-9 hidden sm:block shrink-0" />
+          <div class="min-w-0">
+            <h1 class="text-sm font-extrabold leading-tight tracking-tight truncate">Maaş &amp; Mesai Takip</h1>
+            <p id="header-subtitle" class="text-[10px] text-white/75 font-medium truncate">Aylık Maaş • Net • Direkt Net</p>
+          </div>
+        </div>
+
+        <!-- Right Controls: Active User Pill + Quick Backup -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <select id="year-select" data-change="setActiveYear(this.value)" aria-label="Yıl seçin" class="h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-bold px-2 cursor-pointer"></select>
+
+          <button data-click="openUserModal()" class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 active:scale-95 transition-all pl-1.5 pr-2.5 py-1.5 rounded-full border border-white/20 max-w-[165px] lg:max-w-xs">
+            <span id="header-user-avatar" class="w-6 h-6 rounded-full bg-white text-primary text-[10px] font-extrabold flex items-center justify-center shrink-0">P1</span>
+            <div class="text-left min-w-0 leading-tight">
+              <div id="header-user-name" class="text-[11px] font-bold truncate">Personel 1</div>
+              <div id="header-user-badge" class="text-[9px] text-white/80 font-semibold">Aylık</div>
+            </div>
+            <svg class="w-3.5 h-3.5 text-white/80 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+
+          <button data-click="exportJSONBackup()" title="JSON Yedek İndir" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 transition-all hidden sm:flex items-center justify-center border border-white/20">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Google Drive durum şeridi (yalnızca bağlantı kurulduysa) -->
+    <div id="drive-banner" class="hidden"></div>
+
+    <!-- Main Scrollable Content -->
+    <main id="main-content" class="flex-1 w-full max-w-[1800px] mx-auto px-3.5 md:px-6 pt-4 lg:pt-6 space-y-3.5 lg:space-y-4">
+      <!-- Dynamic Tab Views -->
+    </main>
+
+    <footer class="px-5 pt-5 pb-safe text-center text-[10px] text-slate-500 leading-relaxed">
+      <a id="feedback-link" target="_blank" rel="noopener noreferrer" class="hidden w-fit mx-auto mb-3 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-primary text-xs font-bold shadow-sm">✉ Öneri gönder / hata bildir</a>
+      Maaş, fazla mesai ve izin takibi için ücretsiz uygulama. Sonuçlar bilgilendirme amaçlıdır, resmî bordro yerine geçmez.<br />
+      <a href="gizlilik.html" class="font-bold underline">Gizlilik</a> • <a href="https://github.com/salihcans/maas-mesai-takip" target="_blank" rel="noopener" class="font-bold underline">Kaynak kod</a><br />
+      © 2026 salihcans • Kodu kaynak göstererek kullanabilirsiniz, ticari kullanım izne tabidir.
+    </footer>
+
+    <!-- Menü: telefonda altta, bilgisayarda solda -->
+    <nav id="main-nav" class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 z-30 bottom-nav-safe shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
+      <div class="grid grid-cols-6 h-16 max-w-3xl mx-auto">
+        <button data-click="setActiveTab('dashboard')" data-tab="dashboard" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span class="text-[9.5px] font-semibold">Özet</span>
+        </button>
+        <button data-click="setActiveTab('months')" data-tab="months" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span class="text-[9.5px] font-semibold">12 Ay</span>
+        </button>
+        <button data-click="setActiveTab('overtime')" data-tab="overtime" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span class="text-[9.5px] font-semibold">Mesai</span>
+        </button>
+        <button data-click="setActiveTab('extras')" data-tab="extras" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+          <span class="text-[9.5px] font-semibold">Ek / Kes.</span>
+        </button>
+        <button data-click="setActiveTab('leave')" data-tab="leave" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          <span class="text-[9.5px] font-semibold">İzin</span>
+        </button>
+        <button data-click="setActiveTab('settings')" data-tab="settings" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span class="text-[9.5px] font-semibold">Ayarlar</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Personel Yönetimi Modal -->
+    <div id="user-modal" class="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm hidden flex-col justify-end sm:justify-center items-center">
+      <div class="bg-slate-50 w-full max-w-lg max-h-[92vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+        <div class="bg-primary text-white px-4 py-3.5 flex items-center justify-between shrink-0">
+          <div>
+            <h2 class="text-sm font-extrabold">Personel Yönetimi</h2>
+            <p class="text-[10px] text-white/75">Aktif personeli seçin, düzenleyin veya yeni kişi ekleyin</p>
+          </div>
+          <button data-click="closeUserModal()" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center text-white font-bold">✕</button>
+        </div>
+        <div id="user-modal-body" class="p-4 overflow-y-auto space-y-4 flex-1"></div>
+      </div>
+    </div>
+
+    <!-- Custom Confirm Modal (No native confirm/alert) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-2xl space-y-4">
+        <h3 id="confirm-title" class="text-base font-bold text-slate-900">Onay</h3>
+        <p id="confirm-msg" class="text-xs text-slate-600 leading-relaxed"></p>
+        <div class="flex gap-2 justify-end">
+          <button data-click="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Vazgeç</button>
+          <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-semibold">Onayla</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Drive çakışma penceresi -->
+    <div id="conflict-modal" class="fixed inset-0 z-50 bg-black/50 hidden items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-3" id="conflict-body"></div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] w-max max-w-[90vw] text-center bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300">
+      Kaydedildi
+    </div>
+
+    <!-- Hidden File Input for JSON Restore -->
+    <input id="json-restore-input" type="file" accept="application/json" class="hidden" data-change="handleJSONRestore(event)" />
+  </div>
+
+<script src="config.js?v=8"></script>
+<script src="yillar.js?v=8"></script>
+<script src="app.js?v=8"></script>
+<script src="drive.js?v=8"></script>
+</body>
+</html>
