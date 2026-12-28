@@ -35,6 +35,7 @@ window.Setup = (() => {
     { title: 'Sizi tanıyalım', fields: [
       { k: 'name', type: 'text', label: 'Adınız', ph: 'Örn: Ayşe Yılmaz', help: 'Uygulamada görünecek ad. Gerçek adınızı yazmanız gerekmez, takma ad da olur. Bilgileriniz uygulamayı geliştiren kişiye gönderilmez.' },
       { k: 'dept', type: 'text', label: 'Bölüm veya göreviniz', opt: true, ph: 'Örn: Üretim', help: 'Yalnızca bilgi amaçlıdır, hesabı etkilemez.' },
+      { k: 'hireDate', type: 'date', label: 'İşe giriş tarihiniz', opt: true, help: 'Şu anki işyerinizde işe başladığınız gün. Kıdem ve ihbar tazminatı ile işsizlik maaşı hesabında kullanılır. SGK hizmet dökümünüzde yazar, bilmiyorsanız sonra da girebilirsiniz.' },
       { k: 'year', type: 'select', label: 'Hangi yıldan başlayacaksınız?', show: () => fresh, opts: () => yearList().map(y => [String(y), String(y)]), help: 'Her yılın asgari ücreti, vergi dilimleri ve tatilleri ayrıdır. Geçmiş kayıtlarınızı da girecekseniz en eski yılı seçin. Girdiğiniz bilgiler sonraki yıllara kendiliğinden geçer.' }
     ] },
     { title: 'Ücretiniz', fields: [
@@ -75,7 +76,7 @@ window.Setup = (() => {
     const u = getActiveUser();
     const g = settingsOf();
     d = {
-      name: fresh ? '' : u.name, dept: fresh ? '' : u.dept, year: String(curYear()),
+      name: fresh ? '' : u.name, dept: fresh ? '' : u.dept, hireDate: fresh ? '' : u.raw.hireDate || '', year: String(curYear()),
       workType: u.workType, agreementType: u.agreementType, baseWage: fresh ? '' : String(u.baseWage), otMethod: u.otMethod,
       weekHoliday: u.weekHoliday, normalHoursMode: fresh ? 'Takvim Günü (28/30/31)' : u.normalHoursMode, dailyHours: String(g.dailyHours),
       multMode: MULTS.every(([m]) => g.multipliers[m] === LEGAL_MULTIPLIERS[m]) ? 'yasal' : 'ozel',
@@ -92,6 +93,7 @@ window.Setup = (() => {
     for (const f of visible(s)) {
       const v = String(d[f.k] ?? '').trim();
       if (f.k === 'name' && !v) return [f.k, 'Adınızı veya bir takma ad yazın'];
+      if (f.type === 'date' && v && (!validHire(v) || v > toISO(new Date()))) return [f.k, 'İşe giriş tarihi bugünden sonra olamaz'];
       if (f.type !== 'number' || (f.opt && !v)) continue;
       const [min, max, msg] = RULES[f.k] || [0, 10, 'Katsayı 0 ile 10 arasında olmalı'];
       if (!v || !(Number(v) >= min && Number(v) <= max)) return [f.k, msg];
@@ -124,6 +126,7 @@ window.Setup = (() => {
       const u = getActiveUser().raw;
       u.name = d.name.trim();
       u.dept = d.dept.trim() || 'Genel';
+      if (d.hireDate) u.hireDate = d.hireDate; else delete u.hireDate;
       const t = terms();
       const cur = userView(u);
       if (cur.carriedAuto) cur.carriedLeave = null;
@@ -169,7 +172,7 @@ window.Setup = (() => {
     } else if (f.type === 'select') {
       input = `<select id="${id}" data-field="${f.k}">${f.opts().map(([v, l]) => `<option value="${esc(v)}" ${d[f.k] === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
     } else {
-      input = `<input id="${id}" data-field="${f.k}" type="${f.type}" value="${val}" ${f.type === 'number' ? `step="${f.step}" min="${f.min ?? 0}" inputmode="${f.min < 0 ? 'text' : 'decimal'}"` : 'maxlength="80" autocomplete="off"'} placeholder="${esc(text(f.ph) || '')}" />`;
+      input = `<input id="${id}" data-field="${f.k}" type="${f.type}" value="${val}" ${f.type === 'number' ? `step="${f.step}" min="${f.min ?? 0}" inputmode="${f.min < 0 ? 'text' : 'decimal'}"` : f.type === 'date' ? `min="1950-01-01" max="${toISO(new Date())}"` : 'maxlength="80" autocomplete="off"'} placeholder="${esc(text(f.ph) || '')}" />`;
     }
     return `<div class="ks-field${f.half ? ' half' : ''}">
       <div class="ks-label">${f.type === 'choice' ? `<span id="${id}-l">${label}</span>` : `<label id="${id}-l" for="${id}">${label}${f.opt ? ' <small>(isteğe bağlı)</small>' : ''}</label>`}
@@ -197,7 +200,7 @@ window.Setup = (() => {
     const m = preview();
     const opt = (k, v = d[k]) => STEPS.flatMap(s => s.fields).find(f => f.k === k).opts().find(o => o[0] === v)?.[1] || v;
     const rows = [
-      [1, 'Ad', d.name.trim()], [1, 'Yıl', d.year],
+      [1, 'Ad', d.name.trim()], [1, 'İşe giriş', d.hireDate ? fmtDateTR(d.hireDate) : 'Girilmedi'], [1, 'Yıl', d.year],
       [2, hourly() ? 'Saat ücreti' : 'Aylık ücret', `${fmtTRY(Number(d.baseWage))} ${d.agreementType.toLocaleLowerCase('tr')}`], [2, 'Mesai ödemesi', opt('otMethod')],
       [3, 'Hafta tatili', opt('weekHoliday')], [3, 'Günlük saat', fmtNum(Number(d.dailyHours), 1)],
       [4, 'Katsayılar', d.multMode === 'yasal' ? 'Yasal' : MULTS.map(([k, l]) => `${l} ${fmtNum(Number(d['m_' + k]), 2)}`).join(', ')],

@@ -1,12 +1,12 @@
 // Açılış animasyonu ve "Yenilikler" penceresi. Kayıtlara dokunmaz.
 (() => {
-  const VERSION = '14';                       // yeni duyuru için bu sayıyı artırın
+  const VERSION = '15';                       // yeni duyuru için bu sayıyı artırın
   const SECONDS = 15;                         // pencerenin kendiliğinden kapanma süresi
   const NEWS = [
+    ['Tazminat ve işsizlik maaşı', 'Kıdem, ihbar tazminatı ve işsizlik maaşınızı mevcut maaş bilgilerinizle hesaplayın. Özet sayfasında.'],
+    ['İstatistik', 'En çok kazandığınız aylar ve yıllar, en çok mesai yaptığınız dönemler.'],
     ['Kurulum sihirbazı', 'Bilgilerinizi soru soru, açıklamalarıyla girebilirsiniz. Ayarlar sayfasından açılır.'],
-    ['Yarım gün izin sorusu', 'İzninize arife veya 28 Ekim denk gelirse yarım günün yıllık izinden düşülüp düşülmeyeceği sorulur.'],
-    ['Kayıt düzenleme', 'Mesai, ek ödeme, kesinti, devamsızlık ve izin kayıtlarını artık silmeden düzeltebilirsiniz.'],
-    ['Kullanma kılavuzu', 'Oklu resimli anlatım ve telefon için QR kod, sayfanın altındaki düğmede.']
+    ['Yarım gün izin sorusu', 'İzninize arife veya 28 Ekim denk gelirse yarım günün yıllık izinden düşülüp düşülmeyeceği sorulur.']
   ];
   const SEEN_KEY = 'maas_yenilik_goruldu';
   const SPLASH_KEY = 'maas_acilis';

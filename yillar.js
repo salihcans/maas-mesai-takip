@@ -19,6 +19,15 @@ window.YEAR_PARAMS = {
   2027: { minWageGross: 42966, brackets: [240000, 500000, 1900000, 6700000], sgkCeiling: 9, tahmini: true }
 };
 
+// Kıdem tazminatı tavanı (Hazine ve Maliye Bakanlığı genelgeleri). Ocak ve temmuzda değişir.
+// Yeni dönem açıklanınca listenin sonuna satır ekleyin; ekleninceye kadar uygulama uyarıyla son tavanı kullanır.
+window.SEVERANCE_CEILINGS = [
+  { from: '2025-01-01', amount: 46655.43 },
+  { from: '2025-07-01', amount: 53919.68 },
+  { from: '2026-01-01', amount: 64948.77 },
+  { from: '2026-07-01', amount: 73729.87 }
+];
+
 // Dini bayramların 1. günü (Ay-Gün). Arifeler ve diğer günler otomatik eklenir.
 window.RELIGIOUS_HOLIDAYS = {
   2025: { ramazan: '03-30', kurban: '06-06' },

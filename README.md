@@ -16,6 +16,8 @@ Maaş, fazla mesai, ek ödeme, kesinti ve yıllık izin takibi için ücretsiz w
 Resimli anlatım ve telefon için QR kod: [Kullanma Kılavuzu](https://salihcans.github.io/maas-mesai-takip/kilavuz.html)
 
 ## Özellikler
+- Kıdem, ihbar tazminatı ve işsizlik maaşı hesabı
+- En çok kazanılan aylar ve yıllar istatistiği
 - Açıklamalı ilk kurulum sihirbazı
 - Girilen kayıtları düzenleme, silme ve geri alma
 - Yıl seçimi: her yılın kendi asgari ücreti, vergi dilimleri, tatilleri ve kayıtları
@@ -42,7 +44,7 @@ Sunucu yoktur. Kayıtlar cihazınızda ve isterseniz kendi Google Drive'ınızda
 - Ayarlar ve çalışma koşulları değiştirildiği yıldan itibaren geçerlidir. Yeni yıla son ücret ve kalan izin devreder.
 
 ## Yeni yıl nasıl eklenir?
-`yillar.js` dosyasında `YEAR_PARAMS` içine yeni yılın brüt asgari ücretini, ücret vergi dilimlerini ve SGK tavan katsayısını, `RELIGIOUS_HOLIDAYS` içine bayramların ilk günlerini yazın. Ulusal tatiller otomatik eklenir.
+`yillar.js` dosyasında `YEAR_PARAMS` içine yeni yılın brüt asgari ücretini, ücret vergi dilimlerini ve SGK tavan katsayısını, `RELIGIOUS_HOLIDAYS` içine bayramların ilk günlerini yazın. Kıdem tavanı ocak ve temmuzda değişir, `SEVERANCE_CEILINGS` listesine eklenir. Ulusal tatiller otomatik eklenir.
 
 ## Dosyalar
 | Dosya | Görevi |
@@ -51,6 +53,7 @@ Sunucu yoktur. Kayıtlar cihazınızda ve isterseniz kendi Google Drive'ınızda
 | `app.js` | Hesaplama motoru ve ekranlar |
 | `acilis.js` | Açılış animasyonu ve Yenilikler penceresi (duyuru metni burada) |
 | `kurulum.js` | İlk kurulum sihirbazı ve soruların açıklamaları |
+| `hesap.js` | İstatistik, tazminat ve işsizlik maaşı sayfaları |
 | `drive.js` | Google Drive eşitlemesi |
 | `kilavuz.html`, `kilavuz-*` | Kullanma kılavuzu, resimleri ve QR kodu |
 | `kaynakca.html` | Kaynakça |

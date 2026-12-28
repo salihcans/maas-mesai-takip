@@ -238,6 +238,13 @@ function isValidISO(v) {
   return y >= 2000 && y <= 2100 && dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
 }
 
+// İşe giriş tarihi 2000 öncesi de olabilir
+function validHire(v) {
+  if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v) || v < '1950-01-01' || v > '2100-12-31') return false;
+  const [y, m, d] = v.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  return dt.getMonth() === m - 1 && dt.getDate() === d;
+}
 function inYear(iso, year = curYear()) { return typeof iso === 'string' && iso.startsWith(year + '-'); }
 
 function newId(prefix) { return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
@@ -321,7 +328,7 @@ function normalizeState(p) {
     if (oldSchema < 3) years[2027] = cleanTerms(u);
     else if (isObj(u.years)) Object.keys(u.years).filter(validYear).sort().forEach(y => { if (isObj(u.years[y])) years[y] = cleanTerms(u.years[y]); });
     if (!Object.keys(years).length) years[new Date().getFullYear()] = cleanTerms({});
-    return { id, name: toText(u.name, 80).trim() || 'Personel', dept: toText(u.dept, 80).trim() || 'Genel', years };
+    return { id, name: toText(u.name, 80).trim() || 'Personel', dept: toText(u.dept, 80).trim() || 'Genel', ...(validHire(u.hireDate) ? { hireDate: u.hireDate } : {}), years };
   });
   if (!users.length) throw new Error('Personel listesi bulunamadı');
 
@@ -340,7 +347,7 @@ function normalizeState(p) {
     schema: SCHEMA_VERSION,
     activeYear: validYear(String(p.activeYear)) ? Number(p.activeYear) : oldSchema < 3 ? 2027 : new Date().getFullYear(),
     activeUserId: idMap.get(String(p.activeUserId)) || users[0].id,
-    activeTab: pick(p.activeTab, ['dashboard', 'months', 'overtime', 'extras', 'leave', 'settings'], 'dashboard'),
+    activeTab: pick(p.activeTab, ['dashboard', 'stats', 'exit', 'months', 'overtime', 'extras', 'leave', 'settings'], 'dashboard'),
     otFilterAll: p.otFilterAll === true,
     hideAmounts: p.hideAmounts === true,
     extrasSubTab: pick(p.extrasSubTab, ['allowances', 'absences'], 'allowances'),
@@ -1043,7 +1050,9 @@ function updateChrome(user) {
   document.getElementById('header-subtitle').textContent = `${user.workType} • ${user.agreementType} • ${user.otMethod}`;
 
   document.querySelectorAll('.nav-btn').forEach(btn => {
-    const act = btn.dataset.tab === state.activeTab;
+    const own = btn.dataset.tab === state.activeTab;
+    // Telefonda bu sayfalar Özet'in altındadır
+    const act = own || (btn.dataset.tab === 'dashboard' && ['stats', 'exit'].includes(state.activeTab) && !matchMedia('(min-width: 1024px)').matches);
     btn.classList.toggle('text-primary', act);
     btn.classList.toggle('text-slate-400', !act);
   });
@@ -1062,6 +1071,10 @@ function renderAll() {
 
   if (state.activeTab === 'dashboard') {
     main.innerHTML = renderDashboard(user, payroll, leaveSummary);
+  } else if (state.activeTab === 'stats') {
+    main.innerHTML = summaryHead(user, 'stats') + Stats.render(user);
+  } else if (state.activeTab === 'exit') {
+    main.innerHTML = summaryHead(user, 'exit') + ExitCalc.render(user);
   } else if (state.activeTab === 'months') {
     main.innerHTML = renderMonths(user, payroll);
   } else if (state.activeTab === 'overtime') {
@@ -1164,6 +1177,22 @@ function toggleHideAmounts() {
   renderAll();
 }
 
+// Özet, İstatistik ve Tazminat sayfalarının ortak başlığı
+function summaryHead(user, tab) {
+  return `
+    <div class="flex items-center justify-between gap-2">
+      <h2 class="text-xs font-extrabold text-slate-800 truncate">${esc(user.name)} • ${curYear()}</h2>
+      <button id="hide-toggle" data-click="toggleHideAmounts()" aria-pressed="${state.hideAmounts}" class="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[11px] font-bold ${state.hideAmounts ? 'bg-primary text-white border-transparent' : 'bg-white text-slate-600 border-slate-200'}">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>${state.hideAmounts ? '' : '<path stroke-linecap="round" d="M4 4l16 16"/>'}</svg>
+        ${state.hideAmounts ? 'Tutarları Göster' : 'Tutarları Gizle'}
+      </button>
+    </div>
+    <div class="st-tabs st-sub" role="group" aria-label="Özet sayfaları">
+      ${[['dashboard', 'Özet'], ['stats', 'İstatistik'], ['exit', 'Tazminat']].map(([k, l]) => `<button data-click="setActiveTab('${k}')" aria-pressed="${k === tab}">${l}</button>`).join('')}
+    </div>
+  `;
+}
+
 function renderDashboard(user, payroll, leaveSummary) {
   const { months, totals } = payroll;
   const avgNet = totals.eleGecenNet / 12;
@@ -1210,13 +1239,7 @@ function renderDashboard(user, payroll, leaveSummary) {
   }).join('');
 
   return `
-    <div class="flex items-center justify-between gap-2">
-      <h2 class="text-xs font-extrabold text-slate-800 truncate">${esc(user.name)} • ${curYear()}</h2>
-      <button id="hide-toggle" data-click="toggleHideAmounts()" aria-pressed="${state.hideAmounts}" class="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[11px] font-bold ${state.hideAmounts ? 'bg-primary text-white border-transparent' : 'bg-white text-slate-600 border-slate-200'}">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>${state.hideAmounts ? '' : '<path stroke-linecap="round" d="M4 4l16 16"/>'}</svg>
-        ${state.hideAmounts ? 'Tutarları Göster' : 'Tutarları Gizle'}
-      </button>
-    </div>
+    ${summaryHead(user, 'dashboard')}
 
     <!-- 6 KPI Cards -->
     <div class="kpi grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-6 gap-2.5 lg:gap-4">
@@ -2206,7 +2229,8 @@ function renderUserModal() {
           <div><label class="text-[9.5px] text-slate-500 block">İzin Hakkı</label><input id="eu-lv" type="number" value="${u.annualLeave}" class="w-full px-2 py-1.5 rounded-xl border border-slate-200 text-xs font-bold" /></div>
           <div><label class="text-[9.5px] text-slate-500 block">Devreden</label><input id="eu-clv" type="number" step="0.5" placeholder="Oto: ${fmtNum(u.carriedLeave, 1)}" value="${u.carriedAuto ? '' : u.carriedLeave}" class="w-full px-2 py-1.5 rounded-xl border border-slate-200 text-xs font-bold" /></div>
         </div>
-        <p class="text-[10px] text-slate-500 leading-relaxed">Ad ve bölüm dışındaki bilgiler <strong>${curYear()}</strong> yılı içindir. Sonraki yıllara otomatik geçer, önceki yılları değiştirmez. Devreden boş bırakılırsa önceki yıldan kalan izin kullanılır.</p>
+        <div><label for="eu-hire" class="text-[10px] text-slate-500 block">İşe Giriş Tarihi (tazminat hesabı için)</label><input id="eu-hire" type="date" value="${isNew ? '' : u.raw.hireDate || ''}" class="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold" /></div>
+        <p class="text-[10px] text-slate-500 leading-relaxed">Ad, bölüm ve işe giriş tarihi dışındaki bilgiler <strong>${curYear()}</strong> yılı içindir. Sonraki yıllara otomatik geçer, önceki yılları değiştirmez. Devreden boş bırakılırsa önceki yıldan kalan izin kullanılır.</p>
         <button data-click="saveUserForm('${editingUserId}')" class="w-full py-2.5 rounded-xl bg-primary text-white text-xs font-bold">Kaydet</button>
       </div>
     `;
@@ -2255,6 +2279,8 @@ function saveUserForm(targetId) {
   const name = document.getElementById('eu-name').value.trim();
   if (!name) { showToast('Ad Soyad zorunludur'); return; }
   const dept = document.getElementById('eu-dept').value.trim() || 'Genel';
+  const hire = document.getElementById('eu-hire').value;
+  if (hire && !validHire(hire)) { showToast('İşe giriş tarihi geçersiz'); return; }
   const clv = document.getElementById('eu-clv').value;
   const payload = {
     workType: document.getElementById('eu-work').value,
@@ -2271,13 +2297,14 @@ function saveUserForm(targetId) {
 
   if (targetId === 'new') {
     const id = newId('p');
-    state.users.push({ id, name, dept, years: { [curYear()]: { ...payload, monthOverrides: createEmptyOverrides() } } });
+    state.users.push({ id, name, dept, ...(hire ? { hireDate: hire } : {}), years: { [curYear()]: { ...payload, monthOverrides: createEmptyOverrides() } } });
     state.activeUserId = id;
     showToast(`${name} eklendi`);
   } else {
     const u = state.users.find(x => x.id === targetId);
     if (u) {
       u.name = name; u.dept = dept;
+      if (hire) u.hireDate = hire; else delete u.hireDate;
       // Yalnızca ad değiştiyse yeni yıl kaydı açma, devralma sürsün
       const now = userView(u);
       if (now.carriedAuto) now.carriedLeave = null;
@@ -2349,10 +2376,13 @@ function confirmResetDefault() {
 // Sayfada satır içi kod yoktur (güvenlik politikası engeller). data-click / data-change içindeki
 // ifade çalıştırılmaz, yalnızca aşağıdaki listede adı geçen işlev basit değerlerle çağrılır.
 // ============================================================================
+function setStats(k, v) { Stats.set(k, v); }
+function setExit(k, v) { ExitCalc.set(k, v); }
 function openSetup() { window.Setup?.open(); }
 function openRestorePicker() { document.getElementById('json-restore-input').click(); }
 
 const ACTIONS = {
+  setStats, setExit, setHireDate: v => setHireDate(v), toggleTip: id => toggleTip(id),
   addAbsence, addExtra, addLeave, addOvertime, applyRaiseForward, cancelEdit, editRecord,
   closeConfirmModal, closeUserModal, confirmDelUser, confirmResetDefault, deleteAbsence,
   deleteExtra, deleteLeave, deleteOvertime, exportJSONBackup, exportPayrollCSV,
