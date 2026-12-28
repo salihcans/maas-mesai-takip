@@ -1303,7 +1303,7 @@ function renderMonths(user, payroll) {
               <div class="text-xs font-extrabold text-primary">${fmtTRY(m.eleGecenNet)}</div>
               <div class="text-[9px] text-slate-400">Ele Geçen Net</div>
             </div>
-            <svg class="accordion-chevron w-4 h-4 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            <svg class="accordion-chevron w-4 h-4 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 9.25 12 15.5l6.5-6.25"/></svg>
           </div>
         </button>
 

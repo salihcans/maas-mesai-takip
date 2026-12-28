@@ -44,19 +44,14 @@ Sunucu yoktur. Kayıtlar cihazınızda ve isterseniz kendi Google Drive'ınızda
 | `index.html` | Sayfa iskeleti |
 | `app.js` | Hesaplama motoru ve ekranlar |
 | `drive.js` | Google Drive eşitlemesi |
+| `kaynakca.html` | Kaynakça |
 | `yillar.js` | Yıllara göre asgari ücret, vergi dilimleri, bayram tarihleri |
 | `config.js` | Google Client ID ve öneri formu bağlantısı |
-| `styles.css` | Hazır stil dosyası (elle düzenlenmez) |
-| `input.css` | Stil kaynağı |
+| `styles.css` | Stil dosyası |
 | `logo.svg`, `favicon.svg`, `icon-*.png`, `apple-touch-icon.png` | Logo ve simgeler |
 | `manifest.webmanifest` | Telefona ekleme bilgileri |
 | `onizleme.png` | Bağlantı paylaşılınca görünen resim |
 
-Yeni bir Tailwind sınıfı eklendiğinde stil dosyası yeniden üretilir:
-
-```
-npx tailwindcss@3.4 -i input.css -o styles.css --content "index.html,app.js,drive.js" --minify
-```
 
 ## Kendi kopyanızda Drive'ı açmak
 1. Google Cloud Console'da proje oluşturup **Google Drive API**'yi etkinleştirin.
@@ -70,7 +65,7 @@ Siteyi herkes ücretsiz kullanabilir. Kod için [PolyForm Noncommercial 1.0.0](L
 - **Ticari olmayan kullanım:** Lisans metni ve şu satır korunarak serbesttir: `Copyright (c) 2026 salihcans (https://github.com/salihcans/maas-mesai-takip)`. Uygulamanızda da kaynağı görünür biçimde belirtmeniz rica olunur.
 - **Ticari kullanım:** Önceden izin gerekir. Uygulamanın altındaki öneri formundan veya [issue açarak](https://github.com/salihcans/maas-mesai-takip/issues) ulaşabilirsiniz.
 
-Inter yazı tipi ayrı olarak SIL Open Font License ile dağıtılır (`FONT-LICENSE.txt`).
+Kod, stiller, simgeler ve logo bu uygulama için hazırlanmıştır; üçüncü taraf kütüphane veya yazı tipi dağıtılmaz. Yararlanılan mevzuat ve veriler: [Kaynakça](https://salihcans.github.io/maas-mesai-takip/kaynakca.html). Google Drive, Google LLC'nin ticari markasıdır; uygulama Google ile bağlantılı değildir.
 
 ## Güvenlik açığı bildirme
 Açığı herkese açık issue olarak yazmayın. Deponun **Security → Report a vulnerability** bölümünü kullanın.

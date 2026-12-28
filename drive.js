@@ -381,7 +381,7 @@
   function actionBtn(cls) {
     return hasToken()
       ? `<button data-click="Drive.sync(true)" class="${cls}">Eşitle</button>`
-      : `<button data-click="Drive.requestToken()" class="${cls}">Drive'a Bağlan</button>`;
+      : `<button data-click="Drive.requestToken()" class="${cls}">Google Drive'a Bağlan</button>`;
   }
 
   function renderBanner() {
